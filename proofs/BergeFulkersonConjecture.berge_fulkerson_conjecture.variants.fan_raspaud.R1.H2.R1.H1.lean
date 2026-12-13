@@ -347,29 +347,6 @@ theorem avoid_four {V : Type*} [Fintype V] [DecidableEq V]
       (fun e he => if_pos (subset he)))
   omega
 
-/-- If a three-edge cut isolates a vertex on either shore, every perfect
-matching crosses that cut at most once. -/
-theorem tight_of_trivial_shores {V : Type*} [Fintype V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (P : G.Subgraph) (hP : P.IsPerfectMatching)
-    (A : Set V) (shore : A.ncard ≤ 1 ∨ Aᶜ.ncard ≤ 1) :
-    ((boundary G A).filter fun p => s(p.1, p.2) ∈ P.edgeSet).card ≤ 1 := by
-  classical
-  apply Finset.card_le_one.mpr
-  rintro ⟨a,b⟩ hab ⟨c,d⟩ hcd
-  obtain ⟨cut₁, e₁⟩ := Finset.mem_filter.mp hab
-  obtain ⟨cut₂, e₂⟩ := Finset.mem_filter.mp hcd
-  obtain ⟨left₁, right₁, _⟩ := (Finset.mem_filter.mp cut₁).2
-  obtain ⟨left₂, right₂, _⟩ := (Finset.mem_filter.mp cut₂).2
-  have ab : P.Adj a b := P.mem_edgeSet.mp e₁
-  have cd : P.Adj c d := P.mem_edgeSet.mp e₂
-  rcases shore with hs | hs
-  · have eq : a = c := (Set.ncard_le_one_iff_subsingleton.mp hs) left₁ left₂
-    subst c
-    exact Prod.ext rfl ((Subgraph.isPerfectMatching_iff.mp hP a).unique ab cd)
-  · have eq : b = d := (Set.ncard_le_one_iff_subsingleton.mp hs) right₁ right₂
-    subst d
-    exact Prod.ext ((Subgraph.isPerfectMatching_iff.mp hP b).unique (P.adj_symm ab) (P.adj_symm cd)) rfl
-
 end WeightedMatching
 
 theorem OMA.solution :
