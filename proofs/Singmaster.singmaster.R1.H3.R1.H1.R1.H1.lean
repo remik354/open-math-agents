@@ -22,21 +22,6 @@ theorem prime_power_column_bound {n k s : ℕ} (p : ℕ) (hn : 0 < n)
     _ ≤ n.choose s := Nat.choose_le_choose s (Nat.pow_factorization_choose_le hn)
     _ ≤ _ := choose_mono_left_half hsk (by omega)
 
-/-- The fifth-column criterion detects every target which is itself a
-prime power of size at least seven. -/
-theorem prime_power_fails_test {p a : ℕ} (hp : p.Prime) (large : 7 ≤ p ^ a) :
-    p ^ a < (p ^ (p ^ a).factorization p).choose 5 := by
-  rw [Nat.factorization_pow_self hp]
-  suffices threshold : ∀ q : ℕ, 7 ≤ q → q < q.choose 5 by exact threshold _ large
-  intro q hq
-  induction q, hq using Nat.le_induction with
-  | base => decide
-  | succ q hq ih =>
-    have hpos : 0 < q.choose 4 := Nat.choose_pos (by omega)
-    rw [show 5 = 4 + 1 by decide, Nat.choose_succ_succ]
-    norm_num only [Nat.reduceSucc, Nat.reduceAdd] at *
-    omega
-
 end OMA.R_Singmaster_singmaster_R1_H3_R1_H1_R1
 
 theorem OMA.solution : OMA.R_Singmaster_singmaster_R1_H3_R1_H1_R1.H1 := by

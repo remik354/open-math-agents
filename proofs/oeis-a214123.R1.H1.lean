@@ -19,11 +19,6 @@ theorem a_eq_one (n : ℕ) (hp : (2 * n - 1).Prime) : a n = 1 := by
     · exact ⟨1, by norm_num, by rw [h1]; exact hp⟩
     · intro k hk; exact hk.1
 
-theorem odd_half (p : ℕ) (hp : p.Prime) (h2 : 2 < p) : 2 * ((p + 1) / 2) - 1 = p := by
-  rcases hp.eq_two_or_odd' with h | h
-  · omega
-  · rcases h with ⟨m, rfl⟩; omega
-
 end OMA.P_a214123
 
 theorem OMA.solution : OMA.R_oeis_a214123_R1.H1 := fun n _ hp => OMA.P_a214123.a_eq_one n hp

@@ -1,10 +1,6 @@
 import OMAStatements.S_mo_320658
 import Mathlib
 
-private lemma isType_zero {K : Type} [Field K] {n : ℕ} (blk : Fin n → ℕ) :
-    OMA.S_mo_320658.IsType blk (0 : Matrix (Fin n) (Fin n) K) :=
-  ⟨fun _ _ h => False.elim (h rfl), fun _ _ _ => rfl⟩
-
 private lemma isType_algebraMap {K : Type} [Field K] {n : ℕ} (blk : Fin n → ℕ) (c : K) :
     OMA.S_mo_320658.IsType blk (algebraMap K (Matrix (Fin n) (Fin n) K) c) := by
   refine ⟨fun i j hij => ?_, fun i j _ => ?_⟩

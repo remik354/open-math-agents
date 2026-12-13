@@ -8,17 +8,6 @@ import Mathlib
 
 namespace OMA.Aux459083
 
-theorem pow_mod3 (n : ℕ) : (2 : ZMod 3) ^ n = if n % 2 = 0 then 1 else 2 := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ, ih]
-    rcases Nat.mod_two_eq_zero_or_one n with h | h
-    · have : (n + 1) % 2 = 1 := by omega
-      simp [h, this]
-    · have : (n + 1) % 2 = 0 := by omega
-      simp [h, this]; decide
-
 end OMA.Aux459083
 
 open OMA.S_mo_459083 in

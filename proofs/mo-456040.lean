@@ -21,9 +21,6 @@ def realMap {S T : SSet.{u}} (g : S ⟶ T) : Realization S → Realization T :=
     rw [NatTrans.naturality_apply]
     exact Quot.sound (Gluing.reindex n m f _ a))
 
-lemma realMap_chart {S T : SSet.{u}} (g : S ⟶ T) (n : ℕ) (c : S.obj (op (SimplexCategory.mk n)))
-    (a : Barycentric n) : realMap g (chart S n c a) = chart T n (g.app _ c) a := rfl
-
 lemma continuous_chart (S : SSet.{u}) (n : ℕ) (c : S.obj (op (SimplexCategory.mk n))) :
     Continuous (chart S n c) := by
   rw [continuous_iff_coinduced_le]

@@ -3,10 +3,6 @@ import Mathlib
 
 /-! Modulo `8`: `a` even and `n ≥ 3` give `8 ∣ a^n`, so `b^2 ≡ t`; odd `t ≢ 1` is not a square mod `8`. -/
 
-lemma OMA.A232616c.oddpow (x j m : ℕ) (h : x ^ 2 % m = 1 % m) : x ^ (2 * j + 1) % m = x % m := by
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod (x ^ 2) j m, h, ← Nat.pow_mod, one_pow,
-    ← Nat.mul_mod, one_mul]
-
 lemma OMA.A232616c.n_facts (d t : ℕ) (hd : 1 < d) (ht : 0 < t) (hn : (d ^ 2 * t).Coprime 2) :
     d % 2 = 1 ∧ t % 2 = 1 ∧ 4 ≤ d ^ 2 * t ∧ (d ^ 2 * t) % 2 = 1 := by
   have h2 : (d ^ 2 * t) % 2 = 1 := by

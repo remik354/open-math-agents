@@ -12,14 +12,6 @@ namespace OMA.P_oeis_a287164_R1_H1
 
 open OMA.R_oeis_a287164_R1
 
-theorem sq_mod3 (x : ℕ) : (x % 3 = 0 ∧ x ^ 2 % 3 = 0) ∨ (x % 3 = 1 ∧ x ^ 2 % 3 = 1) ∨
-    (x % 3 = 2 ∧ x ^ 2 % 3 = 1) := by
-  have h := Nat.pow_mod x 2 3
-  have hl : x % 3 < 3 := Nat.mod_lt _ (by norm_num)
-  obtain ⟨r, hr⟩ : ∃ r, x % 3 = r := ⟨_, rfl⟩
-  rw [hr] at h hl
-  interval_cases r <;> simp only [Nat.reducePow, Nat.reduceMod] at h <;> omega
-
 theorem sq_mod4 (x : ℕ) : (x % 2 = 0 ∧ x ^ 2 % 4 = 0) ∨ (x % 2 = 1 ∧ x ^ 2 % 4 = 1) := by
   have h := Nat.pow_mod x 2 4
   have hl : x % 4 < 4 := Nat.mod_lt _ (by norm_num)
@@ -34,11 +26,6 @@ theorem sq_mod5 (x : ℕ) : (x % 5 = 0 ∧ x ^ 2 % 5 = 0) ∨ (x % 5 = 1 ∧ x ^
   obtain ⟨r, hr⟩ : ∃ r, x % 5 = r := ⟨_, rfl⟩
   rw [hr] at h hl
   interval_cases r <;> simp only [Nat.reducePow, Nat.reduceMod] at h <;> omega
-
-/-- `2` is not a square modulo `3`. -/
-theorem not_sq_two_zmod3 : ¬ IsSquare ((2 : ℕ) : ZMod 3) := by
-  unfold IsSquare
-  decide
 
 /-- `5` is a square modulo an odd prime `p ≡ ± 1 (mod 5)` (quadratic reciprocity). -/
 theorem sq_five {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (h5 : p % 5 = 1 ∨ p % 5 = 4) :

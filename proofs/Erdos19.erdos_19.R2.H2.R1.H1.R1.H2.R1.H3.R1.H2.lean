@@ -11,153 +11,60 @@ section
 variable {α:Type*}
 abbrev I {s:Finset α} {p:α->Prop} [DecidablePred p] {a} (h:a∈s.filter p):=mem_filter.mp h
 abbrev J {s:Finset α} {p:α->Prop} [DecidablePred p] {a} (h:a∈s∧p a):=mem_filter.mpr h
-abbrev Q8 {s t:Finset α} (h:Disjoint s t):=disjoint_left.mp h
-abbrev Qb {s:Finset α} (h:0<s.card):=card_pos.mp h
-abbrev Qr {s:Finset α} (h:s.card=1):=card_eq_one.mp h
-abbrev Qx {a b:α} (h:a∈({b}:Finset α)):=mem_singleton.mp h
-abbrev Qy {s:Finset α} (h:s.Nonempty):=card_pos.mpr h
-abbrev QA {s t:Finset α} (h:∀⦃a⦄,a∈s->a∉t):=disjoint_left.mpr h
-abbrev Z9 {a:α} {s:Finset α} (h:a∈s):=singleton_subset_iff.mpr h
-abbrev Zh {s:Finset α} (h:s≠∅):=nonempty_iff_ne_empty.mpr h
-abbrev Zs {s:Finset α} (h:∀x,x∉s):=eq_empty_iff_forall_notMem.mpr h
-abbrev ZC {s:Finset α} (h:s.card=0):=card_eq_zero.mp h
-abbrev W1 {a b:α} (h:a=b):=mem_singleton.mpr h
+
 end
 section
 variable {α:Type*} [DecidableEq α]
 abbrev K {a} {s t:Finset α} (h:a∈s∩t):=mem_inter.mp h
-abbrev O {a b} {s:Finset α} (h:a∈s.erase b):=mem_erase.mp h
+
 abbrev R {a} {s t:Finset α} (h:a∈s∧a∈t):=mem_inter.mpr h
-abbrev Q3 {a} {s t:Finset α} (h:a∈s\t):=mem_sdiff.mp h
-abbrev Qf {a b} {s:Finset α} (h:a≠b∧a∈s):=mem_erase.mpr h
-abbrev Qg {a} {s t:Finset α} (h:a∈s∧a∉t):=mem_sdiff.mpr h
-abbrev QM {a b:α} {s:Finset α} (h:a∈insert b s):=mem_insert.mp h
+
 abbrev QX {s:Finset α} (h:s.card=2):=card_eq_two.mp h
-abbrev Zq {a} {s t:Finset α} (h:a∈s∪t):=mem_union.mp h
-abbrev Zr {s t:Finset α} (h:¬Disjoint s t):=not_disjoint_iff_nonempty_inter.mp h
-abbrev ZH {s t:Finset α} (h:s∩t=∅):=disjoint_iff_inter_eq_empty.mpr h
-abbrev ZN {s t:Finset α} (h:Disjoint s t):=disjoint_iff_inter_eq_empty.mp h
+
 end
 section
 variable {α β:Type*}
-abbrev Qs {s:Finset α} {t:Finset β} {p:α×β} (h:p∈s×ˢt):=mem_product.mp h
-abbrev Zc {s:Finset α} {t:Finset β} {p:α×β} (h:p.1∈s∧p.2∈t):=mem_product.mpr h
+
 end
 section
 variable {α β:Type*} [DecidableEq β]
 abbrev Q2 {f:α->β} {s:Finset α} {b} (h:b∈s.image f):=mem_image.mp h
 abbrev Qw {f:α->β} {s:Finset α} {b} (h:∃a∈s,f a=b):=mem_image.mpr h
-abbrev Z0 {s:Finset α} {t:α->Finset β} {b} (h:b∈s.biUnion t):=mem_biUnion.mp h
-abbrev Z1 {s:Finset α} {t:α->Finset β} {b} (h:∃a∈s,b∈t a):=mem_biUnion.mpr h
-abbrev Z6 {s:Finset α} {t:α->Finset β} {u:Finset β} (h:∀x∈s,t x⊆u):=biUnion_subset.mpr h
+
 end
-abbrev Q:=@Finset.mem_singleton
-abbrev Q0:=@Finset.mem_insert
-abbrev Q1:=@Finset.card_le_card
+
 abbrev Q4:=@Subtype.ext
-abbrev Q5:=@Finset.mem_of_mem_erase
+
 abbrev Q6:=@Finset.card_pair
 abbrev Q7:=@congrArg
-abbrev Q9:=@Finset.card_erase_of_mem
-abbrev Qa:=@Prod.mk.inj
-abbrev Qc:=@Finset.filter_subset
+
 abbrev Qd:=@Finset.mem_univ
-abbrev Qe:=@Finset.mem_singleton_self
-abbrev Qh:=@Finset.card_sdiff_of_subset
-abbrev Qi:=@Finset.sum_const
-abbrev Qj:=@smul_eq_mul
+
 abbrev Qk:=@dif_pos
-abbrev Ql:=@Finset.notMem_empty
-abbrev Qm:=@Finset.disjoint_left
-abbrev Qn:=@mul_comm
-abbrev Qo:=@Prod.ext
-abbrev Qp:=@Finset.mem_filter
+
 abbrev Qq:=@Prod.fst
-abbrev Qt:=@Finset.inter_subset_right
-abbrev Qu:=@Finset.sum_congr
-abbrev Qv:=@Prod.snd
+
 abbrev Qz:=@Finset.mem_insert_self
-abbrev QB:=@Finset.sum_le_sum
-abbrev QC:=@Finset.eq_of_subset_of_card_le
-abbrev QD:=@dif_neg
+
 abbrev QE:=@if_neg
-abbrev QF:=@Finset.card_image_of_injOn
-abbrev QG:=@Finset.mem_insert_of_mem
-abbrev QH:=@Finset.mem_attach
-abbrev QI:=@Finset.card_biUnion
+
 abbrev QJ:=@Finset.card_image_of_injective
 abbrev QK:=@if_pos
-abbrev QL:=@Finset.disjoint_sdiff
-abbrev QN:=@Finset.card_union_of_disjoint
-abbrev QO:=@Finset.card_univ
+
 abbrev QP:=@Function.Injective
-abbrev QQ:=@Finset.card_insert_of_notMem
-abbrev QR:=@Set.InjOn
-abbrev QS:=@Finset.subset_univ
-abbrev QT:=@Finset.mem_union
-abbrev QU:=@Finset.mem_union_left
-abbrev QV:=@Finset.mem_inter
-abbrev QW:=@Finset.filter_subset_filter
-abbrev QY:=@Finset.union_subset
-abbrev QZ:=@Fintype.card_fin
-abbrev Z2:=@true_and
-abbrev Z3:=@Finset.mem_union_right
+
 abbrev Z4:=@Finset.mem_image
 abbrev Z5:=@le_of_eq
-abbrev Z7:=@Finset.erase_subset
-abbrev Z8:=@Fintype.card_coe
-abbrev Za:=@Finset.mem_biUnion
-abbrev Zb:=@Finset.empty_subset
-abbrev Zd:=@Finset.card_singleton
-abbrev Ze:=@Finset.subset_union_left
-abbrev Zf:=@Finset.sdiff_empty
-abbrev Zg:=@Finset.insert_subset
-abbrev Zi:=@Finset.mem_erase
-abbrev Zj:=@Finset.mem_sdiff
-abbrev Zk:=@Finset.card_union_le
-abbrev Zl:=@Finset.subset_union_right
-abbrev Zm:=@Finset.card_attach
-abbrev Zn:=@Finset.sum_union
-abbrev Zo:=@Finset.sdiff_subset
-abbrev Zp:=@Finset.card_le_one
-abbrev Zt:=@Finset.add_sum_erase
-abbrev Zu:=@Finset.inter_subset_left
-abbrev Zv:=@Finset.sum_sdiff
-abbrev Zw:=@Finset.card_sdiff_add_card_eq_card
-abbrev Zx:=@Finset.disjoint_right
-abbrev Zy:=@Finset.card_image_le
-abbrev Zz:=@Finset.card_biUnion_le
+
 abbrev ZA:=@decide_eq_true_eq
 abbrev ZB:=@List.all_eq_true
-abbrev ZD:=@Finset.mem_product
+
 abbrev ZE:=@Finset.mem_image_of_mem
-abbrev ZF:=@Finset.mem_coe
-abbrev ZG:=@Finset.mem_powerset
-abbrev ZI:=@Finset.card_empty
-abbrev ZJ:=@Finset.mem_powersetCard
-abbrev ZK:=@Finset.card_filter_add_card_filter_not
+
 abbrev ZL:=@List.mem_toFinset
-abbrev ZM:=@one_ne_zero
-abbrev ZO:=@Finset.not_nonempty_empty
+
 abbrev ZP:=@Finset.subset_insert
-abbrev ZQ:=@Finset.single_le_sum
-abbrev ZR:=@Subset.rfl
-abbrev ZS:=@Finset.sum_singleton
-abbrev ZT:=@Finset.not_disjoint_iff_nonempty_inter
-abbrev ZU:=@Finset.eq_empty_iff_forall_notMem
-abbrev ZV:=@Finset.card_eq_zero
-abbrev ZW:=@Prod.ext_iff
-abbrev ZX:=@Finset.not_nonempty_iff_eq_empty
-abbrev ZY:=@Finset.card_union_add_card_inter
-abbrev ZZ:=@Finset.exists_subset_card_eq
-abbrev W0:=@Finset.card_erase_add_one
-abbrev W2:=@Finset.card_filter
-abbrev W3:=@Finset.exists_mem_notMem_of_card_lt_card
-abbrev W4:=@and_iff_left_iff_imp
-abbrev W5:=@Finset.singleton_injective
-abbrev W6:=@Finset.disjoint_iff_inter_eq_empty
-abbrev W7:=@disjoint_sdiff_self_left
-abbrev W8:=@Finset.card_sdiff_add_card_inter
+
 open scoped Classical
 namespace SN
 open Finset

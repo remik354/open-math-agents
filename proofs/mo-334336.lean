@@ -7,11 +7,6 @@ namespace OMA.P_mo_334336
 
 universe w
 
-lemma pt_ne {K : Type w} [Field K] (a : K) : Ideal.span {X - C a} ≠ (⊤ : Ideal K[X]) := by
-  rw [← ker_evalRingHom]
-  exact (RingHom.ker_isMaximal_of_surjective (evalRingHom a)
-    (fun b => ⟨C b, by simp⟩)).ne_top
-
 lemma pt_max {K : Type w} [Field K] (a : K) : (Ideal.span {X - C a} : Ideal K[X]).IsMaximal := by
   rw [← ker_evalRingHom]
   exact RingHom.ker_isMaximal_of_surjective (evalRingHom a) (fun b => ⟨C b, by simp⟩)

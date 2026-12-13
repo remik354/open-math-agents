@@ -13,15 +13,6 @@ theorem rec3 (n : ℕ) : a (n + 3) = a (n + 2) + 3 * a (n + 1) + a n := by
   · simp only [a, state, extend, Columns.total]
     ring
 
-theorem pc (n : ℕ) : productCoeff n = (if n = 1 then 2 else 0) := by
-  rcases n with _ | _ | _ | n
-  · decide
-  · decide
-  · decide
-  · rw [if_neg (by omega)]
-    simp only [productCoeff]
-    rw [rec3]; ring
-
 end OMA.P_a228797
 
 theorem OMA.solution : OMA.R_oeis_a228797_R1.H2 := by

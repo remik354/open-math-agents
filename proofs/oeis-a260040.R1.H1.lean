@@ -27,16 +27,6 @@ theorem b1 (k : ℕ) : b k 1 = ((k : ℚ) + 1) * ((k : ℚ) + 4) / 2 := by
   field_simp
   ring
 
-theorem b2 (k : ℕ) : b k 2 = ((k : ℚ) + 1) * ((k : ℚ) + 4) * ((k : ℚ) + 5) * ((k : ℚ) + 6) / 12 := by
-  unfold b
-  rw [show 2 * 2 + k = k + 4 by ring, show k + 4 + 2 = (k + 3) + 3 by ring,
-    show 2 + k + 2 = k + 4 by ring, show 2 + k + 1 = k + 3 by ring,
-    show k + 4 = (k + 3) + 1 by ring]
-  have := fpos (k + 3)
-  simp only [Nat.factorial, Nat.cast_mul, Nat.cast_succ]
-  field_simp
-  ring
-
 end OMA.P_a260040
 
 open OMA.P_a260040 in

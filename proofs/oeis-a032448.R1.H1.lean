@@ -5,10 +5,7 @@ import OMAReductions.R_oeis_a032448_R1
 
 namespace OMAHelp_a2pr
 def pc (B n : ℕ) : Bool := decide (2 ≤ n ∧ ∀ m < B, 2 ≤ m → m < n → n % m ≠ 0)
-lemma pc_of_prime {B n : ℕ} (h : n.Prime) : pc B n = true := by
-  simp only [pc, decide_eq_true_eq]
-  refine ⟨h.two_le, fun m _ hm2 hmn hmod => ?_⟩
-  rcases h.eq_one_or_self_of_dvd m (Nat.dvd_of_mod_eq_zero hmod) with h' | h' <;> omega
+
 lemma prime_of_pc {B n : ℕ} (hB : n < B * B) (h : pc B n = true) : n.Prime := by
   simp only [pc, decide_eq_true_eq] at h
   obtain ⟨h2, hm⟩ := h
