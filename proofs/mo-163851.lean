@@ -68,18 +68,6 @@ theorem OMA.aux163851_b3 (z : Fin 3 → ℂ) :
     show Finset.univ.erase (2 : Fin 3) = {0, 1} by decide]
   simp
 
-theorem OMA.aux163851_b4 (z : Fin 4 → ℂ) :
-    OMA.S_mo_163851.b z 0 = (z 1 - z 0) * ((z 2 - z 0) * (z 3 - z 0)) ∧
-    OMA.S_mo_163851.b z 1 = (z 0 - z 1) * ((z 2 - z 1) * (z 3 - z 1)) ∧
-    OMA.S_mo_163851.b z 2 = (z 0 - z 2) * ((z 1 - z 2) * (z 3 - z 2)) ∧
-    OMA.S_mo_163851.b z 3 = (z 0 - z 3) * ((z 1 - z 3) * (z 2 - z 3)) := by
-  unfold OMA.S_mo_163851.b
-  rw [show Finset.univ.erase (0 : Fin 4) = {1, 2, 3} by decide,
-    show Finset.univ.erase (1 : Fin 4) = {0, 2, 3} by decide,
-    show Finset.univ.erase (2 : Fin 4) = {0, 1, 3} by decide,
-    show Finset.univ.erase (3 : Fin 4) = {0, 1, 2} by decide]
-  simp
-
 theorem OMA.aux163851_C : Set.range (OMA.S_mo_163851.b (m := 3)) = OMA.S_mo_163851.Allowed 3 := by
   apply le_antisymm (OMA.aux163851_B 3 (by norm_num))
   rintro β (⟨hnz, hsum⟩ | ⟨p, q, hpq, hp, hq⟩)

@@ -15,19 +15,6 @@ is not a square mod 3. This applies to `45^k + 1` for all `k ≥ 1` and to `63^k
 
 namespace OMA.A087318Step
 
-/-- Five strictly increasing divisors force at least five divisors. -/
-theorem five_le_card {N a b c d e : ℕ} (hN : N ≠ 0) (hab : a < b) (hbc : b < c) (hcd : c < d)
-    (hde : d < e) (ha : a ∣ N) (hb : b ∣ N) (hc : c ∣ N) (hd : d ∣ N) (he : e ∣ N) :
-    5 ≤ (Nat.divisors N).card := by
-  have hsub : ({a, b, c, d, e} : Finset ℕ) ⊆ Nat.divisors N := by
-    intro x hx
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-    rcases hx with rfl | rfl | rfl | rfl | rfl <;> exact Nat.mem_divisors.mpr ⟨by assumption, hN⟩
-  have hcard : ({a, b, c, d, e} : Finset ℕ).card = 5 := by
-    rw [Finset.card_insert_of_notMem (by simp; omega), Finset.card_insert_of_notMem (by simp; omega),
-      Finset.card_insert_of_notMem (by simp; omega), Finset.card_pair (by omega)]
-  exact hcard ▸ Finset.card_le_card hsub
-
 /-- A number with exactly three divisors is the square of a prime. -/
 theorem sq_of_card_three {M : ℕ} (h : (Nat.divisors M).card = 3) : ∃ p : ℕ, p.Prime ∧ M = p * p := by
   have hM0 : M ≠ 0 := by
@@ -93,50 +80,6 @@ theorem card_ne_six {N : ℕ} (h4 : N % 4 = 2) (h3 : N % 3 = 1) : (Nat.divisors 
   rw [hp, Nat.mul_mod] at hM3
   rcases (by omega : p % 3 = 0 ∨ p % 3 = 1 ∨ p % 3 = 2) with h | h | h <;>
     rw [h] at hM3 <;> norm_num at hM3
-
-/-- The divisor count of `27 ^ k + 1` is never `4`. -/
-theorem tau27 (k : ℕ) : (Nat.divisors (27 ^ k + 1)).card ≠ 4 := by
-  rcases Nat.eq_zero_or_pos k with rfl | hk
-  · decide
-  set x := 3 ^ k with hx
-  have hx3 : 3 ≤ x := by
-    calc 3 = 3 ^ 1 := by norm_num
-      _ ≤ 3 ^ k := Nat.pow_le_pow_right (by norm_num) hk
-  have hxodd : x % 2 = 1 := by
-    rw [hx, Nat.pow_mod]
-    norm_num
-  have h27 : 27 ^ k = x * x * x := by
-    rw [hx, ← mul_pow, ← mul_pow]
-    norm_num
-  set c := x * x - x + 1 with hc
-  have hcx : c + x = x * x + 1 := by
-    have : x ≤ x * x := Nat.le_mul_self x
-    omega
-  set t := (x + 1) / 2 with ht
-  have ht2 : x + 1 = 2 * t := by omega
-  have hN : 27 ^ k + 1 = (x + 1) * c := by
-    rw [h27]
-    have h1 : (x + 1) * c + (x + 1) * x = (x + 1) * (x * x + 1) := by rw [← mul_add, hcx]
-    nlinarith
-  have hN2 : 27 ^ k + 1 = t * (2 * c) := by
-    rw [hN, ht2]
-    ring
-  have hc7 : 7 ≤ c := by
-    have : 3 * x ≤ x * x := Nat.mul_le_mul_right x hx3
-    omega
-  have hN0 : 27 ^ k + 1 ≠ 0 := Nat.succ_ne_zero _
-  have h5 := five_le_card (N := 27 ^ k + 1) (a := 1) (b := 2) (c := x + 1) (d := 2 * c)
-    (e := 27 ^ k + 1) hN0 (by norm_num) (by omega)
-    (by
-      have : 3 * x ≤ x * x := Nat.mul_le_mul_right x hx3
-      omega)
-    (by
-      rw [hN]
-      have : 3 * c ≤ (x + 1) * c := Nat.mul_le_mul_right c (by omega)
-      omega)
-    (one_dvd _) (by rw [hN2]; exact ⟨t * c, by ring⟩)
-    (Dvd.intro c hN.symm) (Dvd.intro_left t hN2.symm) (dvd_refl _)
-  omega
 
 /-- `45 ^ k + 1` has not exactly six divisors for `k ≥ 1`. -/
 theorem tau45 {k : ℕ} (hk : 1 ≤ k) : (Nat.divisors (45 ^ k + 1)).card ≠ 6 := by

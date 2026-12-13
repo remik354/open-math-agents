@@ -59,16 +59,6 @@ private theorem extend (r : ℕ) (no : ∀ i j k : ℕ, r+2^i ≠ 2^j+2^k) :
   rintro a (rfl|ha) b (rfl|hb) c (rfl|hc) d (rfl|hd) he
   all_goals first | exact separated _ ha _ hb _ hc _ hd he | omega | grind
 
-/-- Exact obstruction to adjoining an integer to the powers of two. -/
-theorem criterion {r : ℕ} (hr : r ∉ powers) : IsSidonSet (insert r powers) ↔
-    ∀ i j k : ℕ, r+2^i ≠ 2^j+2^k := by
-  refine ⟨?_, extend r⟩
-  intro hs i j k e
-  have mem (i : ℕ) : 2^i ∈ insert r powers := Or.inr ⟨i,rfl⟩
-  rcases hs _ (Or.inl rfl) _ (mem i) _ (mem j) _ (mem k) e with h|h
-  · exact hr ⟨j,h.1.symm⟩
-  · exact hr ⟨k,h.1.symm⟩
-
 private theorem modular (r m : ℕ)
     (mix : ∀ i j k, (r : ZMod (2^m)) ≠ code m i + code m j - code m k) : IsSidonSet (insert r powers) := by
   apply extend
@@ -80,23 +70,6 @@ private theorem modular (r m : ℕ)
   apply mix u v w
   rw [← hu,← hv,← hw, eq_sub_iff_add_eq]
   exact_mod_cast congrArg (Nat.cast : ℕ → ZMod (2^m)) he
-
-/-- Each exceptional residue is the sum of an unordered pair of power residues minus a third. -/
-theorem exceptions (m : ℕ) : by classical exact
-    ((range (2^m)).filter fun r => ¬ IsSidonSet (insert r powers)).card ≤ (m+2).choose 2 * (m+1) := by
-  classical
-  let T := Sym2 (I m) × I m
-  let sum := Sym2.lift ⟨fun i j => code m i + code m j, fun _ _ => add_comm ..⟩
-  let f (t : T) := (sum t.1 - code m t.2).val
-  calc _ ≤ (univ.image f).card := by
-          apply card_le_card
-          intro r hr
-          obtain ⟨lt,bad⟩ := mem_filter.mp hr
-          by_contra hn
-          apply bad (modular r m fun i j k e => hn (mem_image.mpr ⟨(s(i,j),k),mem_univ _,?_⟩))
-          exact (congrArg ZMod.val e).symm.trans (ZMod.val_natCast_of_lt (mem_range.mp lt))
-       _ ≤ (univ : Finset T).card := card_image_le
-       _ = _ := by simp [T,I,Sym2.card]
 
 end DyadicSidon
 open DyadicSidon

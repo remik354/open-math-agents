@@ -146,31 +146,6 @@ private theorem inequality (n : ℕ) (hn : 3 ≤ n) (t w : ℕ → ℝ) (ht : �
   rw [←mul_sum,←mul_sum,mul_left_comm]
   exact mul_le_mul_of_nonneg_left (at_vertex n hn t ht j) (hw0 j (mem_range.mp hj))
 
-/-- The oriented unit-normal formulas are nonnegative throughout the closed polygon. -/
-theorem distances_nonnegative (n : ℕ) (t w : ℕ → ℝ) (hmono : Monotone t)
-    (ht : ∀ i,t (i+n)=t i+2*π) (hw0 : ∀ i < n,0≤w i) (hw : ∑ i ∈ range n,w i=1)
-    (i : ℕ) (hi : i < n) :
-    0 ≤ chordDist (t i) (t (i+1)) (point n t w) ∧
-    0 ≤ tangentDist (t i) (point n t w) := by
-  rw [(affine_distances n t w hw _ _).1,(affine_distances n t w hw (t i) 0).2]
-  constructor <;> apply sum_nonneg <;> intro j hj <;> apply mul_nonneg (hw0 j (mem_range.mp hj))
-  · rw [chord_vertex]
-    have hjn := mem_range.mp hj
-    have hs (a b : ℕ) (hab : a≤b) (hba : b≤a+n) : 0 ≤ sin ((t b-t a)/2) := by
-      apply sin_nonneg_of_nonneg_of_le_pi
-      · linarith [hmono hab]
-      · have h := hmono hba; rw [ht] at h; linarith
-    by_cases hji : j ≤ i
-    · have h1 := hs j i hji (by omega)
-      have h2 := hs j (i+1) (by omega) (by omega)
-      positivity
-    · have h1 := hs i j (by omega) (by omega)
-      have h2 := hs (i+1) j (by omega) (by omega)
-      rw [show (t i-t j)/2= -((t j-t i)/2) by ring,
-          show (t (i+1)-t j)/2= -((t j-t (i+1))/2) by ring,sin_neg,sin_neg]
-      nlinarith [mul_nonneg h1 h2]
-  · rw [tangent_vertex]; positivity
-
 private theorem regular (n : ℕ) (hn : 3 ≤ n) (t : ℕ → ℝ) (P : ℝ × ℝ)
     (ht : ∀ i,t (i+1)=t i+2*π/n) :
     ∑ i ∈ range n,chordDist (t i) (t (i+1)) P = cos (π/n)*∑ i ∈ range n,tangentDist (t i) P := by

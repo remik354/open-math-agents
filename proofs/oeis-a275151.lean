@@ -80,11 +80,6 @@ lemma a_two : a 2 = 25 := by
 lemma a_three : a 3 = 128 := by
   rw [a_eq_b 2]; norm_num [b]
 
-theorem controls : (List.range 16).map (fun i => b (i + 1)) = [8, 25, 128, 729, 4232, 24649,
-    143648, 837225, 4879688, 28440889, 165765632, 966152889, 5631151688, 32820757225,
-    191293391648, 1114939592649] ∧ ∀ n, a (n + 1) = b (n + 1) :=
-  ⟨by decide, a_eq_b⟩
-
 theorem recurrence : ∀ n : ℕ, 3 < n → a n = 7 * a (n - 1) - 7 * a (n - 2) + a (n - 3) := by
   intro n hn
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 4 := ⟨n - 4, by omega⟩

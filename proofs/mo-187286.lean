@@ -56,128 +56,16 @@ open Polynomial Set
 
 namespace OMA187286Root
 
-/-- All integral roots for the entire affine family lie in a single finite set
-when pseudo-division gives a nonzero remainder of smaller degree. -/
-theorem finite_possible_roots (f g q r : ℤ[X]) (A : ℤ)
-    (hid : C A*f=q*g+r) (hr : r ≠ 0) (hd : r.degree < g.degree) :
-    {x : ℤ | ∃ h : ℤ[X], (f+g*h).IsRoot x}.Finite := by
-  refine ((finite_setOfPred_isRoot hr).union (finite_abs_eval_le_of_degree_lt hd)).subset ?_
-  rintro x ⟨h,hx⟩
-  have he := congrArg (eval x) hid
-  simp only [eval_add,eval_mul,eval_C] at he
-  change eval x (f+g*h) = 0 at hx
-  simp only [eval_add,eval_mul] at hx
-  have div : g.eval x ∣ r.eval x := by
-    refine ⟨-(A*h.eval x+q.eval x),?_⟩
-    linear_combination A*hx-he
-  by_cases hz : r.eval x = 0
-  · exact Or.inl hz
-  · right
-    change |g.eval x| ≤ |r.eval x|
-    by_contra hle
-    exact hz (Int.eq_zero_of_abs_lt_dvd ((abs_dvd _ _).mpr div) (lt_of_not_ge hle))
-
 end OMA187286Root
 
 namespace SplittingQueries
 
 open Polynomial
 
-/-- If the remainder of f modulo g over a field does not vanish, a proposed
-monic factor product admits at most one leading coefficient. The argument
-does not require monicity of P. -/
-theorem uniqueScalar {K : Type*} [Field K] {f g P : K[X]} {a b : K}
-    (h : ¬ g ∣ f) (ha : g ∣ C a * P - f) (hb : g ∣ C b * P - f) : a = b := by
-  by_contra hn
-  have hd : g ∣ C (a-b) * P := by
-    convert dvd_sub ha hb using 1 <;> rw [map_sub] <;> ring
-  have hp : g ∣ P := by
-    calc
-      g ∣ C (a-b)⁻¹ * (C (a-b) * P) := dvd_mul_of_dvd_right hd _
-      _ = P := by rw [← mul_assoc, ← map_mul, inv_mul_cancel₀ (sub_ne_zero.mpr hn), map_one, one_mul]
-  apply h
-  have hca : g ∣ C a * P := dvd_mul_of_dvd_right hp _
-  convert dvd_sub hca ha using 1 <;> ring
-
-theorem uniqueIntegerLeading {f g P : ℤ[X]} {a b : ℤ}
-    (h : ¬ g.map (Int.castRingHom ℚ) ∣ f.map (Int.castRingHom ℚ))
-    (ha : g ∣ C a * P - f) (hb : g ∣ C b * P - f) : a = b := by
-  let φ := Int.castRingHom ℚ
-  have lift (t : ℤ) (ht : g ∣ C t * P - f) :
-      g.map φ ∣ C (t : ℚ) * P.map φ - f.map φ := by
-    obtain ⟨q, hq⟩ := ht
-    refine ⟨q.map φ, ?_⟩
-    simpa [φ] using congrArg (fun r : ℤ[X] => r.map φ) hq
-  exact_mod_cast uniqueScalar h (lift a ha) (lift b hb)
-
 end SplittingQueries
 
 namespace OMA187286Lift
 open Polynomial
-
-noncomputable def factored (l : Multiset ℤ) : ℤ[X] := (l.map (X - C ·)).prod
-
-private theorem factored_degree (l : Multiset ℤ) : (factored l).natDegree = l.card := by
-  induction l using Multiset.induction_on with
-  | empty => simp [factored]
-  | cons a t ih =>
-    have ht : (factored t).Monic := by
-      apply monic_multiset_prod_of_monic
-      intro b _
-      exact monic_X_sub_C b
-    change (factored (a ::ₘ t)).natDegree = _
-    rw [show factored (a ::ₘ t) = (X-C a)*factored t by simp [factored],
-      natDegree_mul (monic_X_sub_C a).ne_zero ht.ne_zero, ih]
-    rw [natDegree_X_sub_C]; simp [Nat.add_comm]
-
-private theorem factored_cast (m : ℕ) (l : Multiset ℤ) :
-    (factored (l.map (fun x : ℤ => x % (m:ℤ)))).map (Int.castRingHom (ZMod m)) =
-    (factored l).map (Int.castRingHom (ZMod m)) := by
-  induction l using Multiset.induction_on with
-  | empty => simp [factored]
-  | cons a t ih =>
-    have key : C (((a % (m:ℤ) : ℤ) : ZMod m)) = (C (a : ZMod m) : (ZMod m)[X]) :=
-      congrArg C (ZMod.intCast_mod a m)
-    rw [Multiset.map_cons]
-    rw [show ∀ (b : ℤ) (s : Multiset ℤ), factored (b ::ₘ s) = (X-C b)*factored s by
-      intro b s; simp [factored]]
-    rw [show factored (a ::ₘ t) = (X-C a)*factored t by simp [factored]]
-    rw [Polynomial.map_mul, Polynomial.map_mul, Polynomial.map_sub, Polynomial.map_sub,
-      Polynomial.map_C, Polynomial.map_C, ih]
-    rw [show (Int.castRingHom (ZMod m)) (a % (m:ℤ)) = (Int.castRingHom (ZMod m)) a from ZMod.intCast_mod a m]
-
-theorem finite_lift (m : ℕ) (hm : 0 < m) (p : ℤ[X]) (hs : p.Splits) :
-    ∃ (z : ℤ) (l : Multiset ℤ), 0 < z ∧ z ≤ (m : ℤ) ∧
-      (∀ a ∈ l, 0 ≤ a ∧ a < (m : ℤ)) ∧ l.card = p.natDegree ∧
-      (C z * factored l).natDegree = p.natDegree ∧ (C z * factored l).Splits ∧
-      (C z * factored l).map (Int.castRingHom (ZMod m)) = p.map (Int.castRingHom (ZMod m)) := by
-  let t := p.leadingCoeff % (m : ℤ)
-  let z := if t = 0 then (m : ℤ) else t
-  let l := p.roots.map (fun a : ℤ => a % (m : ℤ))
-  have hm' : (0 : ℤ) < m := by exact_mod_cast hm
-  have ht₀ : 0 ≤ t := Int.emod_nonneg _ (by omega)
-  have ht₁ : t < (m : ℤ) := Int.emod_lt_of_pos _ hm'
-  have hz : 0 < z ∧ z ≤ (m : ℤ) := by dsimp [z]; split <;> omega
-  have hcard : l.card = p.natDegree := by simp [l, hs.natDegree_eq_card_roots]
-  refine ⟨z,l,hz.1,hz.2,?_,hcard,?_,?_,?_⟩
-  · intro a ha
-    obtain ⟨b,_,rfl⟩ := Multiset.mem_map.mp ha
-    exact ⟨Int.emod_nonneg _ (by omega), Int.emod_lt_of_pos _ hm'⟩
-  · rw [natDegree_C_mul (by omega : z ≠ 0), factored_degree, hcard]
-  · apply Splits.C_mul
-    apply Splits.multisetProd
-    intro a ha
-    obtain ⟨b,_,rfl⟩ := Multiset.mem_map.mp ha
-    exact Splits.X_sub_C b
-  · have hcast : (z : ZMod m) = (p.leadingCoeff : ZMod m) := by
-      rw [← ZMod.intCast_mod p.leadingCoeff m]
-      change (z : ZMod m) = (t : ZMod m)
-      dsimp [z]; split <;> simp_all
-    conv_rhs => rw [hs.eq_prod_roots]
-    rw [Polynomial.map_mul, Polynomial.map_mul, Polynomial.map_C, Polynomial.map_C]
-    change C (z : ZMod m) * _ = C (p.leadingCoeff : ZMod m) * _
-    rw [hcast, factored_cast]
-    rfl
 
 end OMA187286Lift
 

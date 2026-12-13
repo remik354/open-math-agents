@@ -129,23 +129,6 @@ theorem power_test {p k n q e : ℕ} (hn : 0 < n) (hq : q.Prime) (he : 0 < e) :
   · apply dvd_lcm (f := id) (b := q^e)
     exact mem_filter.mpr ⟨mem_Icc.mpr ⟨pow_pos hq.pos _,hk⟩,hp⟩
 
-/-- Removing all multiples of an integer with two different prime divisors
-leaves every prefix denominator unchanged. `L 0` includes all positive indices. -/
-theorem two_prime_exclusion {a b d k n : ℕ} (hn : 0 < n) (ha : a.Prime) (hb : b.Prime)
-    (hab : a ≠ b) (ad : a ∣ d) (bd : b ∣ d) : L d k n = L 0 k n := by
-  have same (q e : ℕ) (hq : q.Prime) : q^e ∣ L d k n ↔ q^e ∣ L 0 k n := by
-    cases e with
-    | zero => simp
-    | succ e =>
-      have nd : ¬ d ∣ q^(e+1) := by
-        intro h
-        have x := (Nat.prime_dvd_prime_iff_eq ha hq).mp (ha.dvd_of_dvd_pow (ad.trans h))
-        have y := (Nat.prime_dvd_prime_iff_eq hb hq).mp (hb.dvd_of_dvd_pow (bd.trans h))
-        exact hab (x.trans y.symm)
-      simp [power_test hn hq (Nat.succ_pos e), nd, hq.ne_zero]
-  exact Nat.dvd_antisymm ((Nat.dvd_iff_prime_pow_dvd_dvd ..).mpr fun q e hq => (same q e hq).mp)
-    ((Nat.dvd_iff_prime_pow_dvd_dvd ..).mpr fun q e hq => (same q e hq).mpr)
-
 private theorem full {p k n : ℕ} (hp : p.Prime) (hn : 0 < n) (hk : 0 < k) :
     L p k n * p^(n.factorization p) = n ↔ maxOtherPrimePow p n ≤ k := by
   let m := n / p^(n.factorization p)

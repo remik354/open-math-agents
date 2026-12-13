@@ -89,35 +89,6 @@ lemma D_eq (u : ℕ → ℤ) (hu : ∀ n, u (n + 2) = u (n + 1) + u n) (n : ℕ)
 
 /-! Closed forms of the four sums for `u = F`. -/
 
-lemma sFA (n : ℕ) : ∑ i ∈ range n, F (i + 1) * F i = F n ^ 2 - e n := by
-  induction n with
-  | zero => simp [F_zero, e_zero]
-  | succ n ih =>
-    rw [sum_range_succ, ih, e_succ]
-    linear_combination -cassini n
-
-lemma sFB (n : ℕ) : ∑ i ∈ range n, F (i + 1) * F (i + 1) = F n * F (n + 1) := by
-  induction n with
-  | zero => simp [F_zero]
-  | succ n ih =>
-    rw [sum_range_succ, ih, show n + 1 + 1 = n + 2 by ring, F_add_two]
-    ring
-
-lemma sFC (n : ℕ) : ∑ i ∈ range n, F (i + 2) * F i = F n * F (n + 1) - e n := by
-  induction n with
-  | zero => simp [F_zero, e_zero]
-  | succ n ih =>
-    rw [sum_range_succ, ih, e_succ, show n + 1 + 1 = n + 2 by ring, F_add_two]
-    linear_combination -cassini n
-
-lemma sFD (n : ℕ) :
-    ∑ i ∈ range n, F (i + 2) * F (i + 1) = F n ^ 2 + F n * F (n + 1) - e n := by
-  induction n with
-  | zero => simp [F_zero, e_zero]
-  | succ n ih =>
-    rw [sum_range_succ, ih, e_succ, show n + 1 + 1 = n + 2 by ring, F_add_two]
-    linear_combination -cassini n
-
 end OMA.R_oeis_a360278_R1.ProofHX
 
 namespace OMA.R_oeis_a360278_R1.ProofHX

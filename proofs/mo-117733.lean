@@ -7,26 +7,6 @@ noncomputable section
 
 namespace OMA.S_mo_117733
 
-/-- Passing to a local exponential chart gives exactly the logarithmic flatness
-condition of the original bar construction. -/
-private lemma flatness_in_exponential_chart
-    {P G V : Type} [Group P] [Group G] [AddGroup V]
-    (A : P →* G) (e : PartialEquiv V G) (a : P → V) (x y : P)
-    (hsource : a (x * y) ∈ e.source)
-    (htarget : e (a x) * A x * e (a y) * (A x)⁻¹ ∈ e.target) :
-    curvature (fun g => e (a g) * A g) x y = 1 ↔
-      e.symm (e (a x) * A x * e (a y) * (A x)⁻¹) - a (x * y) = 0 := by
-  have hfactor :
-      curvature (fun g => e (a g) * A g) x y =
-        (e (a x) * A x * e (a y) * (A x)⁻¹) * (e (a (x * y)))⁻¹ := by
-    simp [curvature, mul_assoc]
-  rw [hfactor, mul_inv_eq_one, sub_eq_zero]
-  constructor
-  · intro h
-    rw [h, e.left_inv hsource]
-  · intro h
-    rw [← h, e.right_inv htarget]
-
 private def signMap : ZMod 2 →+ Additive Circle :=
   ZMod.lift 2
     ⟨zmultiplesHom (Additive Circle) (Additive.ofMul (-(1 : Circle))), by
@@ -91,21 +71,6 @@ private lemma additive_from_source_eq_zero
   have hf : f x + f x = 0 := by rw [← map_add, hx, map_zero]
   have htwo : (2 : ℝ) • f x = 0 := by rwa [two_smul]
   exact (smul_eq_zero.mp htwo).resolve_left (by norm_num)
-
-/-- The trivial coefficient action is the differential of the actual conjugation
-action of the trivial representation on the Lie algebra of the circle. -/
-private lemma tangentRepresentation_is_adjoint (x : Source) :
-    tangentRepresentation.ρ x =
-      (mfderiv (𝓡 1) (𝓡 1)
-        (fun y : Circle => (1 : Representations) x * y * ((1 : Representations) x)⁻¹)
-        (1 : Circle)).toLinearMap := by
-  have h :
-      (fun y : Circle => (1 : Representations) x * y * ((1 : Representations) x)⁻¹) = id := by
-    funext y
-    change (1 : Circle) * y * 1⁻¹ = y
-    simp
-  rw [h, mfderiv_id]
-  rfl
 
 private lemma first_cohomology_subsingleton : Subsingleton (Cohomology 1) := by
   let e := groupCohomology.H1IsoOfIsTrivial tangentRepresentation

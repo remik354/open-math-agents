@@ -96,27 +96,6 @@ theorem y_mod8 (k r : ℕ) (key : ∀ a b : ZMod 8, a ^ 2 = b ^ 3 + (k : ZMod 8)
   have := (ZMod.natCast_eq_natCast_iff' y r 8).mp (key _ _ hz)
   rw [this]; exact Nat.mod_eq_of_lt hr
 
-/-- `y mod p` lies in the finite list `S` of residues compatible with `x^2 = y^3 + K`. -/
-theorem y_modp (p K : ℕ) [NeZero p] (S : List ℕ)
-    (key : ∀ a b : ZMod p, a ^ 2 = b ^ 3 + (K : ZMod p) → ∃ s ∈ S, b = (s : ZMod p))
-    (hS : ∀ s ∈ S, s < p) (x y : ℕ) (h : x ^ 2 = y ^ 3 + K) : y % p ∈ S := by
-  have hz : (x : ZMod p) ^ 2 = (y : ZMod p) ^ 3 + (K : ZMod p) := by
-    exact_mod_cast congrArg (Nat.cast : ℕ → ZMod p) h
-  obtain ⟨s, hs, hb⟩ := key _ _ hz
-  rw [(ZMod.natCast_eq_natCast_iff' y s p).mp hb, Nat.mod_eq_of_lt (hS s hs)]
-  exact hs
-
-/-- An odd `N` not divisible by the odd prime `q` is coprime to any `s` with `|s| = 2^a q^b`. -/
-theorem cop_gen {N q : ℕ} (hq : q.Prime) (hodd : Odd N) (hqN : ¬ q ∣ N) (s : ℤ) (a b : ℕ)
-    (hs : s.natAbs = 2 ^ a * q ^ b) : ∀ p : ℕ, p.Prime → p ∣ N → ¬ (p : ℤ) ∣ s := by
-  intro p hp hpN hps
-  have h1 := nat_dvd_of_int hps
-  rw [hs] at h1
-  rcases (Nat.Prime.dvd_mul hp).mp h1 with h2 | h2
-  · rw [(Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h2)] at hpN
-    exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr hpN)
-  · exact hqN ((Nat.prime_dvd_prime_iff_eq hp hq).mp (hp.dvd_of_dvd_pow h2) ▸ hpN)
-
 /-- An odd `N` is coprime to any `s` with `|s| = 2^a`. -/
 theorem cop_two {N : ℕ} (hodd : Odd N) (s : ℤ) (a : ℕ) (hs : s.natAbs = 2 ^ a) :
     ∀ p : ℕ, p.Prime → p ∣ N → ¬ (p : ℤ) ∣ s := by
@@ -125,22 +104,6 @@ theorem cop_two {N : ℕ} (hodd : Odd N) (s : ℤ) (a : ℕ) (hs : s.natAbs = 2 
   rw [hs] at h1
   rw [(Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h1)] at hpN
   exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr hpN)
-
-/-- `s` with a single odd prime factor `q`: an odd `N` not divisible by `q` is coprime to `s`. -/
-theorem cop_one {N q a : ℕ} (hq : q.Prime) (hodd : Odd N) (hqN : ¬ q ∣ N) (s : ℤ)
-    (hs : s.natAbs = 2 ^ a * q ^ 1 ∨ s.natAbs = q) :
-    ∀ p : ℕ, p.Prime → p ∣ N → ¬ (p : ℤ) ∣ s := by
-  intro p hp hpN hps
-  have h1 := nat_dvd_of_int hps
-  have hp2 : p ≠ 2 := by
-    rintro rfl; exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr hpN)
-  have hpq : p = q := by
-    rcases hs with hs | hs <;> rw [hs] at h1
-    · rcases (Nat.Prime.dvd_mul hp).mp h1 with h2 | h2
-      · exact absurd ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h2)) hp2
-      · exact (Nat.prime_dvd_prime_iff_eq hp hq).mp (by simpa using h2)
-    · exact (Nat.prime_dvd_prime_iff_eq hp hq).mp h1
-  exact hqN (hpq ▸ hpN)
 
 theorem k6 (x y : ℕ) (h : x ^ 2 = y ^ 3 + 6) : False := by
   have hy8 := y_mod8 6 3 (by decide) (by norm_num) x y h

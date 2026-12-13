@@ -46,18 +46,6 @@ private lemma C3 : mC ^ 3 = -1 := by
   refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
   fin_cases i <;> fin_cases j <;> decide
 
-private lemma S2 : mS ^ 2 = -1 := by
-  refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
-  fin_cases i <;> fin_cases j <;> decide
-
-private lemma D2 : mD ^ 2 = -1 := by
-  refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
-  fin_cases i <;> fin_cases j <;> decide
-
-private lemma SD : mD * mS = -(mS * mD) := by
-  refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
-  fin_cases i <;> fin_cases j <;> decide
-
 private lemma not_center (A : SLi) (h : (A : Matrix (Fin 2) (Fin 2) GaussianInt) 0 1 ≠ 0 ∨
     (A : Matrix (Fin 2) (Fin 2) GaussianInt) 0 0 ≠ (A : Matrix (Fin 2) (Fin 2) GaussianInt) 1 1) :
     A ∉ Subgroup.center SLi := by

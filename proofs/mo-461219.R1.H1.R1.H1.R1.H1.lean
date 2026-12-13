@@ -152,16 +152,6 @@ theorem H1 : ∀ p N k : ℕ, p.Prime → 8 * k + 4 ≤ p → N + 1 = 2 * k * p 
   obtain ⟨rfl, rfl⟩ := (core p q a m hp hq ha hqm hm hsq h4).2 hZ
   simpa using hq
 
-theorem H2 : ∀ p N k : ℕ, p.Prime → 8 * k + 4 ≤ p → N = 2 * k * p + 1 →
-    (p ∣ ∑ d ∈ N.divisors, d) → N ≠ 0 → N.Prime ∧ N + 1 = 2 * k * p := by
-  intro p N k hp hk hNk hs hN0
-  exfalso
-  obtain ⟨q, a, m, hq, ha, rfl, hqm, hm, hsq⟩ := factor_of_dvd_sigma p _ hp hN0 hs
-  have h4 : 4 * (q ^ a * m) < p * p := by nlinarith
-  have hZ : ((q ^ a * m : ℕ) : ZMod p) = 1 := by
-    rw [hNk]; push_cast; rw [ZMod.natCast_self]; ring
-  exact (core p q a m hp hq ha hqm hm hsq h4).1 hZ
-
 end MO461219Q32
 
 theorem OMA.solution : OMA.R_mo_461219_R1_H1_R1_H1_R1.H1 :=

@@ -72,47 +72,6 @@ theorem key (n k t : ℕ) (σ : Jet n k ≃ₐ[ℂ] Jet n k)
       rw [e]
       exact Ideal.add_mem _ hx hy
 
-theorem nil (n k N : ℕ) (y : Jet n k) (hy : y ^ N = 0) : y ∈ mJ n k := by
-  obtain ⟨p, rfl⟩ := Ideal.Quotient.mk_surjective y
-  rw [← map_pow, Ideal.Quotient.eq_zero_iff_mem, mem_pow_idealOfVars_iff'] at hy
-  have h0 := hy 0 (by simp)
-  have h1 : constantCoeff (p ^ N) = 0 := h0
-  rw [map_pow] at h1
-  have h2 : constantCoeff p = 0 := by
-    rcases Nat.eq_zero_or_pos N with h | h
-    · subst h; simp at h1
-    · exact (pow_eq_zero_iff (by omega)).mp h1
-  apply Ideal.mem_map_of_mem
-  have : p ∈ idealOfVars (Fin n) ℂ ^ 1 := by
-    rw [mem_pow_idealOfVars_iff']
-    intro x hx
-    have : x = 0 := by
-      have := Nat.lt_one_iff.mp hx
-      exact (Finsupp.degree_eq_zero_iff x).mp this
-    subst this
-    exact h2
-  simpa using this
-
-theorem xpow (n k : ℕ) (m : Fin n) : xJ n k m ^ (k + 1) = 0 := by
-  rw [← map_pow, Ideal.Quotient.eq_zero_iff_mem]
-  exact Ideal.pow_mem_pow (Ideal.subset_span (Set.mem_range_self m)) _
-
-theorem img (n k : ℕ) (σ : Jet n k ≃ₐ[ℂ] Jet n k) (m : Fin n) : σ (xJ n k m) ∈ mJ n k := by
-  apply nil n k (k + 1)
-  rw [← map_pow, xpow, map_zero]
-
-theorem inv (n k t : ℕ) (σ : Jet n k ≃ₐ[ℂ] Jet n k)
-    (h : ∀ m, σ (xJ n k m) - xJ n k m ∈ mJ n k ^ (t + 1)) :
-    ∀ m, σ.symm (xJ n k m) - xJ n k m ∈ mJ n k ^ (t + 1) := by
-  intro m
-  have hy : σ.symm (xJ n k m) ∈ mJ n k ^ (0 + 1) := by
-    rw [zero_add, pow_one]; exact img n k σ.symm m
-  have := key n k t σ (star n k σ _ h) 0 _ hy
-  rw [zero_add, σ.apply_symm_apply] at this
-  have e : σ.symm (xJ n k m) - xJ n k m = -(xJ n k m - σ.symm (xJ n k m)) := by ring
-  rw [e]
-  exact Ideal.neg_mem_iff _ |>.mpr this
-
 end OMA.Aux374240
 
 theorem OMA.solution : type_of% @OMA.S_mo_374240.main := by

@@ -61,41 +61,6 @@ theorem tube2_isOpen : IsOpen tube2 := by
   rw [h]
   exact IsOpen.preimage L_cont isOpen_Ioi
 
-/-- `tube2` is convex. -/
-theorem tube2_convex : Convex ℝ tube2 := by
-  intro x hx y hy a b ha hb hab
-  have hxL : 0 < (x 1).im - (x 0).im := sub_pos.mpr hx
-  have hyL : 0 < (y 1).im - (y 0).im := sub_pos.mpr hy
-  have hexp1 : ((a • x + b • y) 1).im = a * (x 1).im + b * (y 1).im := by
-    calc
-      ((a • x + b • y) 1).im = ((a • x) 1 + (b • y) 1).im := by rw [Pi.add_apply]
-      _ = ((a • x) 1).im + ((b • y) 1).im := by rw [Complex.add_im]
-      _ = (a • (x 1)).im + (b • (y 1)).im := by rw [Pi.smul_apply, Pi.smul_apply]
-      _ = a * (x 1).im + b * (y 1).im := by rw [Complex.smul_im, Complex.smul_im]; ring_nf
-  have hexp0 : ((a • x + b • y) 0).im = a * (x 0).im + b * (y 0).im := by
-    calc
-      ((a • x + b • y) 0).im = ((a • x) 0 + (b • y) 0).im := by rw [Pi.add_apply]
-      _ = ((a • x) 0).im + ((b • y) 0).im := by rw [Complex.add_im]
-      _ = (a • (x 0)).im + (b • (y 0)).im := by rw [Pi.smul_apply, Pi.smul_apply]
-      _ = a * (x 0).im + b * (y 0).im := by rw [Complex.smul_im, Complex.smul_im]; ring_nf
-  have hgap : 0 < ((a • x + b • y) 1).im - ((a • x + b • y) 0).im := by
-    rw [hexp1, hexp0]
-    have hfact : a * (x 1).im + b * (y 1).im - (a * (x 0).im + b * (y 0).im)
-                = a * ((x 1).im - (x 0).im) + b * ((y 1).im - (y 0).im) := by ring
-    rw [hfact]
-    by_cases hapos : 0 < a
-    · have h1 : 0 < a * ((x 1).im - (x 0).im) := mul_pos hapos hxL
-      have h2 : 0 ≤ b * ((y 1).im - (y 0).im) := mul_nonneg hb (le_of_lt hyL)
-      linarith
-    · have ha0 : a = 0 := le_antisymm (not_lt.mp hapos) ha
-      have hb1 : b = 1 := by
-        have := hab.symm
-        rw [ha0, zero_add] at this
-        exact this.symm
-      rw [ha0, zero_mul, zero_add, hb1, one_mul]
-      exact hyL
-  exact sub_pos.mp hgap
-
 /-- **Multi-variable identity theorem on `tube2`.**  A complex differentiable
     function on the tube that vanishes on a nonempty open subset vanishes on
     the whole tube. -/

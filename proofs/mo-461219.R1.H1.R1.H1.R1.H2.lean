@@ -138,20 +138,6 @@ theorem factor_of_dvd_sigma (p N : ℕ) (hp : p.Prime) (hN : N ≠ 0) (hs : p �
   · exact Nat.ordCompl_pos q hN
   · rwa [ArithmeticFunction.sigma_one_apply_prime_pow hq] at hdvd
 
-theorem H1 : ∀ p N k : ℕ, p.Prime → 8 * k + 4 ≤ p → N + 1 = 2 * k * p →
-    (p ∣ ∑ d ∈ N.divisors, d) → N ≠ 0 → N.Prime ∧ N + 1 = 2 * k * p := by
-  intro p N k hp hk hNk hs hN0
-  refine ⟨?_, hNk⟩
-  obtain ⟨q, a, m, hq, ha, rfl, hqm, hm, hsq⟩ := factor_of_dvd_sigma p _ hp hN0 hs
-  have h4 : 4 * (q ^ a * m) < p * p := by nlinarith
-  have hZ : ((q ^ a * m : ℕ) : ZMod p) = -1 := by
-    have : ((q ^ a * m + 1 : ℕ) : ZMod p) = 0 := by
-      rw [hNk]; push_cast; rw [ZMod.natCast_self]; ring
-    push_cast at this ⊢
-    linear_combination this
-  obtain ⟨rfl, rfl⟩ := (core p q a m hp hq ha hqm hm hsq h4).2 hZ
-  simpa using hq
-
 theorem H2 : ∀ p N k : ℕ, p.Prime → 8 * k + 4 ≤ p → N = 2 * k * p + 1 →
     (p ∣ ∑ d ∈ N.divisors, d) → N ≠ 0 → N.Prime ∧ N + 1 = 2 * k * p := by
   intro p N k hp hk hNk hs hN0

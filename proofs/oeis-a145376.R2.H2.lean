@@ -17,21 +17,6 @@ theorem tri_lt {m k : ℕ} (h : m < k) : m * (m + 1) / 2 < k * (k + 1) / 2 := by
   have h3 : m * (m + 1) < k * (k + 1) := Nat.mul_lt_mul'' h (by omega)
   omega
 
-theorem triCeil_eq (x k : ℕ) (h1 : x ≤ k * (k + 1) / 2) (h2 : ∀ m < k, m * (m + 1) / 2 < x) :
-    triCeil x = k * (k + 1) / 2 := by
-  apply le_antisymm
-  · exact Nat.sInf_le ⟨⟨k, rfl⟩, h1⟩
-  · apply le_csInf (⟨k * (k + 1) / 2, ⟨k, rfl⟩, h1⟩ : {t : ℕ | IsTriangular t ∧ x ≤ t}.Nonempty)
-    rintro t ⟨⟨m, rfl⟩, ht⟩
-    by_contra hlt
-    rcases lt_or_ge m k with hm | hm
-    · have := h2 m hm
-      omega
-    · rcases eq_or_lt_of_le hm with e | e
-      · subst e; omega
-      · have := tri_lt e
-        omega
-
 theorem triCeil_spec (x : ℕ) : ∃ k, triCeil x = k * (k + 1) / 2 ∧ x ≤ k * (k + 1) / 2 ∧
     ∀ m < k, m * (m + 1) / 2 < x := by
   have hne : {t : ℕ | IsTriangular t ∧ x ≤ t}.Nonempty := by
@@ -54,20 +39,6 @@ end A145376Window
 
 namespace A145376Window
 open OMA.S_oeis_a145376
-
-theorem tri_of_window (x k j : ℕ) (hk : k * (k + 1) = 2 * x + j * (j + 1))
-    (hj : j * (j + 1) < 2 * k) : IsTriangular (triCeil x - x) := by
-  have tk := two_tri k
-  have tj := two_tri j
-  have hx : x ≤ k * (k + 1) / 2 := by omega
-  rw [triCeil_eq x k hx]
-  · refine ⟨j, ?_⟩
-    omega
-  · intro m hm
-    have tm := two_tri m
-    have hmk : m + 1 ≤ k := hm
-    have h2 : m * (m + 1) + 2 * k ≤ k * (k + 1) := by nlinarith
-    omega
 
 theorem window_of_tri (x : ℕ) (hx : 0 < x) (h : IsTriangular (triCeil x - x)) :
     ∃ k j, k * (k + 1) = 2 * x + j * (j + 1) ∧ j * (j + 1) < 2 * k := by

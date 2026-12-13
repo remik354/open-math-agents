@@ -20,13 +20,6 @@ theorem sq_mod3 (x : ℕ) : (x % 3 = 0 ∧ x ^ 2 % 3 = 0) ∨ (x % 3 = 1 ∧ x ^
   rw [hr] at h hl
   interval_cases r <;> simp only [Nat.reducePow, Nat.reduceMod] at h <;> omega
 
-theorem sq_mod4 (x : ℕ) : (x % 2 = 0 ∧ x ^ 2 % 4 = 0) ∨ (x % 2 = 1 ∧ x ^ 2 % 4 = 1) := by
-  have h := Nat.pow_mod x 2 4
-  have hl : x % 4 < 4 := Nat.mod_lt _ (by norm_num)
-  obtain ⟨r, hr⟩ : ∃ r, x % 4 = r := ⟨_, rfl⟩
-  rw [hr] at h hl
-  interval_cases r <;> simp only [Nat.reducePow, Nat.reduceMod] at h <;> omega
-
 theorem sq_mod5 (x : ℕ) : (x % 5 = 0 ∧ x ^ 2 % 5 = 0) ∨ (x % 5 = 1 ∧ x ^ 2 % 5 = 1) ∨
     (x % 5 = 2 ∧ x ^ 2 % 5 = 4) ∨ (x % 5 = 3 ∧ x ^ 2 % 5 = 4) ∨ (x % 5 = 4 ∧ x ^ 2 % 5 = 1) := by
   have h := Nat.pow_mod x 2 5
@@ -39,16 +32,6 @@ theorem sq_mod5 (x : ℕ) : (x % 5 = 0 ∧ x ^ 2 % 5 = 0) ∨ (x % 5 = 1 ∧ x ^
 theorem not_sq_two_zmod3 : ¬ IsSquare ((2 : ℕ) : ZMod 3) := by
   unfold IsSquare
   decide
-
-/-- `5` is a square modulo an odd prime `p ≡ ± 1 (mod 5)` (quadratic reciprocity). -/
-theorem sq_five {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (h5 : p % 5 = 1 ∨ p % 5 = 4) :
-    IsSquare ((5 : ℕ) : ZMod p) := by
-  have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  refine (ZMod.exists_sq_eq_prime_iff_of_mod_four_eq_one (p := 5) (q := p) (by norm_num) hp2).1 ?_
-  rw [← ZMod.natCast_mod p 5]
-  rcases h5 with h | h <;> rw [h]
-  · exact ⟨1, by simp⟩
-  · exact ⟨2, by norm_num⟩
 
 /-- `-6` is a square modulo a prime `p ≡ 5, 11 (mod 24)`: for `p ≡ 11` both `-2` and `3` are
 squares, for `p ≡ 5` both are non-squares. -/

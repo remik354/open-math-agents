@@ -105,20 +105,6 @@ lemma idx_mem (n : ℕ) (hn : 1 ≤ n) :
       omega⟩
   exact Nat.sInf_mem hne
 
-lemma ed_prefix {l₁ l₂ : List ℕ} (h : l₁ <+: l₂) : l₁.eraseDups <+: l₂.eraseDups := by
-  obtain ⟨r, rfl⟩ := h
-  rw [List.eraseDups_append]
-  exact List.prefix_append _ _
-
-lemma a_eq (n K : ℕ) (hn : 1 ≤ n)
-    (hK : sInf {k : ℕ | n - 1 < (stage k).eraseDups.length} ≤ K)
-    (hi : n - 1 < (stage K).eraseDups.length) :
-    a n = (stage K).eraseDups[n - 1] := by
-  unfold a
-  have h0 := idx_mem n hn
-  rw [List.getD_eq_getElem _ _ h0]
-  exact (ed_prefix (stage_prefix _ _ hK)).getElem h0
-
 lemma a_pos (n : ℕ) (hn : 1 ≤ n) : 1 ≤ a n := by
   have h0 := idx_mem n hn
   unfold a

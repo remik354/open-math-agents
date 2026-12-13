@@ -120,19 +120,6 @@ lemma leaders (s : Multiset ℕ) (h : Odd s.prod) :
 
 -- Exact relative size of the runner-up from eight onwards.
 -- The three ratios are 5/9, 25/27 and 3/5 respectively.
-lemma gap (n : ℕ) : 27 * (R n).prod ≤ 25 * (B n).prod ∧
-    (8 ≤ n → 135 * (R n).prod =
-      (if n%3 = 0 then 75 else if n%3 = 1 then 125 else 81) * (B n).prod) := by
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
-    by_cases h : n < 11
-    · interval_cases n <;> decide +kernel
-    obtain ⟨m,rfl⟩ : ∃ m, n = m+3 := ⟨n-3, by omega⟩
-    obtain ⟨u,v⟩ := ih m (by omega)
-    specialize v (by omega)
-    rw [top m (by omega), second m (by omega), prod_cons, prod_cons,
-      show (m+3)%3 = m%3 by omega]
-    split_ifs at * <;> omega
 
 lemma maximum (n : ℕ) : a n = (B n).prod := by
   obtain ⟨s, o, l, _⟩ := valid n

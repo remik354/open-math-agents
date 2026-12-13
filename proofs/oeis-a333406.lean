@@ -60,24 +60,6 @@ theorem landing_bound (N : ℕ) (s : Finset ℕ) (b : ℕ → ℕ) (inj : Functi
   apply Nat.le_of_mul_le_mul_left (c:=s.card) _ hs
   nlinarith [congrArg (fun z => z*s.card) NN, congrArg (fun z => s.card*z) sc]
 
-/-- The finite coverage bound is attained for N=3q+2. The map permutes
-the positive jump lengths and lands on exactly the consecutive final 2q+1 positions. -/
-theorem sharp (q : ℕ) : ∃ b : ℕ → ℕ, Function.Injective b ∧ (∀ i, 0 < b i) ∧
-    ∀ x < 3*q+2, ((∃ i, i+b i=x) ↔ q+1 ≤ x) := by
-  let b (i : ℕ) := if i ≤ q then i+q+1 else if i ≤ 2*q then i-q else i+1
-  refine ⟨b,?_,?_,?_⟩
-  · intro i j h
-    dsimp [b] at h; split_ifs at h <;> omega
-  · intro i; dsimp [b]; split_ifs <;> omega
-  · intro x hx
-    constructor
-    · rintro ⟨i,eq⟩; dsimp [b] at eq; split_ifs at eq <;> omega
-    · intro lo
-      let t := (x-q-1)/2
-      by_cases parity : (x-q-1)%2=0
-      · exact ⟨t,by dsimp [b,t]; split_ifs <;> omega⟩
-      · exact ⟨q+1+t,by dsimp [b,t]; split_ifs <;> omega⟩
-
 private noncomputable abbrev pick (j : ℕ) := next (terms j)
 
 private lemma terms_map (k : ℕ) : terms k = (List.range k).map pick := by

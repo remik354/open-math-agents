@@ -84,45 +84,9 @@ theorem count_eq (T α β : ℝ) :
   · exact absurd (Set.mem_setOf.mpr ⟨hγ₁', h2⟩) h1
   · rw [mul_zero]
 
-theorem key1 (A B C x : ℝ) (n : ℕ) (hAB : A ≤ B) (hBC : B ≤ C) :
-    (if A ≤ x ∧ x ≤ B then n else 0) + (if B ≤ x ∧ x ≤ C then n else 0) =
-      (if A ≤ x ∧ x ≤ C then n else 0) + (if B ≤ x ∧ x ≤ B then n else 0) := by
-  by_cases h1 : A ≤ x <;> by_cases h2 : x ≤ B <;> by_cases h3 : B ≤ x <;> by_cases h4 : x ≤ C <;>
-    simp only [h1, h2, h3, h4, and_self, and_true, true_and, and_false, false_and, ↓reduceIte,
-      add_zero, zero_add] <;>
-    first | rfl | omega | (exfalso; linarith)
-
-theorem key2 (A B C D x : ℝ) (n : ℕ) (hAB : A ≤ B) (hBC : B < C) (hCD : C ≤ D) :
-    (if A ≤ x ∧ x ≤ B then n else 0) + (if C ≤ x ∧ x ≤ D then n else 0) ≤
-      (if A ≤ x ∧ x ≤ D then n else 0) := by
-  by_cases h1 : A ≤ x <;> by_cases h2 : x ≤ B <;> by_cases h3 : C ≤ x <;> by_cases h4 : x ≤ D <;>
-    simp only [h1, h2, h3, h4, and_self, and_true, true_and, and_false, false_and, ↓reduceIte,
-      add_zero, zero_add] <;>
-    first | omega | (exfalso; linarith)
-
-theorem scale_le {T a b : ℝ} (hT : 1 < T) (hab : a ≤ b) :
-    2 * Real.pi * a / Real.log T ≤ 2 * Real.pi * b / Real.log T :=
-  div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hab (by positivity)) (Real.log_pos hT).le
-
-theorem scale_lt {T a b : ℝ} (hT : 1 < T) (hab : a < b) :
-    2 * Real.pi * a / Real.log T < 2 * Real.pi * b / Real.log T :=
-  div_lt_div_of_pos_right (mul_lt_mul_of_pos_left hab (by positivity)) (Real.log_pos hT)
+open Classical in
 
 open Classical in
-theorem h1_adj (T a b c : ℝ) (hT : 1 < T) (hab : a ≤ b) (hbc : b ≤ c) :
-    zetaPairCorrelationCount T a b + zetaPairCorrelationCount T b c =
-      zetaPairCorrelationCount T a c + zetaPairCorrelationCount T b b := by
-  simp only [count_eq, ← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl (fun u _ => Finset.sum_congr rfl (fun v _ => ?_))
-  exact key1 _ _ _ _ _ (scale_le hT hab) (scale_le hT hbc)
-
-open Classical in
-theorem h1_sep (T a b c d : ℝ) (hT : 1 < T) (hab : a ≤ b) (hbc : b < c) (hcd : c ≤ d) :
-    zetaPairCorrelationCount T a b + zetaPairCorrelationCount T c d ≤
-      zetaPairCorrelationCount T a d := by
-  simp only [count_eq, ← Finset.sum_add_distrib]
-  refine Finset.sum_le_sum (fun u _ => Finset.sum_le_sum (fun v _ => ?_))
-  exact key2 _ _ _ _ _ _ (scale_le hT hab) (scale_lt hT hbc) (scale_le hT hcd)
 
 open Classical in
 theorem h2_refl (T a b : ℝ) :

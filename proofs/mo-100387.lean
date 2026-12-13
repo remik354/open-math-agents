@@ -103,22 +103,6 @@ theorem solution_posDef {n r : ℕ} [Nonempty (Fin n)]
   apply Matrix.PosDef.one.add_posSemidef
   simpa using hps
 
-
-/-- Will Sawin's observation from the source comments. For the first two
-columns of the identity, the left side always has a zero first diagonal entry. -/
-theorem identity_has_no_solution (S : Matrix (Fin 2) (Fin 2) ℝ) :
-    let P := firstColumns (by decide : 2 ≤ 3) (1 : Matrix (Fin 3) (Fin 3) ℝ)
-    P.transpose * ((mask 3).hadamard (P*S*P.transpose)) * P ≠ 1 := by
-  intro P h
-  have pc (k : Fin 3) : P k 0 = if k=0 then 1 else 0 := by
-    change (1 : Matrix (Fin 3) (Fin 3) ℝ) k 0 = _
-    simp [Matrix.one_apply]
-  have extract (M : Matrix (Fin 3) (Fin 3) ℝ) : (P.transpose*M*P) 0 0 = M 0 0 := by
-    simp [Matrix.mul_apply, Matrix.transpose_apply, pc, mul_ite, ite_mul]
-  have he := congrFun (congrFun h (0 : Fin 2)) (0 : Fin 2)
-  rw [extract] at he
-  norm_num [Matrix.hadamard_apply, mask] at he
-
 end OMA.S_mo_100387
 
 open OMA.S_mo_100387 in

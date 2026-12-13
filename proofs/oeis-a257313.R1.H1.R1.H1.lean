@@ -83,27 +83,6 @@ lemma a_eq {n k : ℕ} (hn : 1 ≤ n) (hk : n ≤ k + 2) : a n = (L k).getD (n -
   · exact (stable h (by omega)).symm
   · exact stable h (by omega)
 
-lemma a_next (k : ℕ) : a (k + 3) = next (L k) := by
-  rw [a_eq (k := k + 1) (by omega) (by omega)]
-  simp only [L]
-  rw [List.getD_append_right _ _ _ _ (by rw [(inv k).1]; omega)]
-  simp [(inv k).1]
-
-lemma a_last (k : ℕ) : (L k).getLastD 1 = a (k + 2) := by
-  cases k with
-  | zero => simp [a, L]
-  | succ k => rw [a_next]; simp [L]
-
-lemma mem {k y : ℕ} (hy : y ∈ L k) : ∃ n ≥ 1, a n = y := by
-  obtain ⟨i, hi, e⟩ := List.mem_iff_getElem.1 hy
-  have hi' := hi
-  rw [(inv k).1] at hi'
-  refine ⟨i + 1, by omega, ?_⟩
-  rw [a_eq (k := k) (by omega) (by omega)]
-  show (L k).getD i 0 = y
-  rw [List.getD_eq_getElem _ _ hi]
-  exact e
-
 lemma a_mem {n k : ℕ} (hn : 1 ≤ n) (hk : n ≤ k + 2) : a n ∈ L k := by
   have hl : n - 1 < (L k).length := by rw [(inv k).1]; omega
   rw [a_eq hn hk, List.getD_eq_getElem _ _ hl]

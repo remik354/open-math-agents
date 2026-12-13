@@ -158,48 +158,6 @@ private theorem A209723.parity :
 namespace A209723
 open OMA.S_oeis_a209723 PowerSeries
 
-/-- The step of two gives the empirical recurrence in the OEIS entry. -/
-theorem stride (n : ℕ) (hn : 1 ≤ n) : a (n+2) + 4 = 2*a n := by
-  rcases Nat.even_or_odd n with h | h
-  · rw [parity.1 (n+2) (by omega) (h.add (by decide : Even 2)),
-        parity.1 n hn h]
-    obtain ⟨k,hk⟩ := h
-    rw [show (n+2)/2-1 = (n/2-1)+1 by omega, pow_succ]
-    omega
-  · rw [parity.2 (n+2) (by omega) (h.add_even (by decide : Even 2)),
-        parity.2 n hn h]
-    rw [show (n+2+1)/2 = (n+1)/2+1 by omega, pow_succ]
-    omega
-
-theorem recurrence (n : ℕ) (hn : 1 ≤ n) :
-    a (n+3) + 2*a n = a (n+2) + 2*a (n+1) := by
-  have h₀ := stride n hn
-  have h₁ : a (n+3) + 4 = 2*a (n+1) := stride (n+1) (by omega)
-  rw [← h₀, ← h₁]
-  ac_rfl
-
-/-- Barker's proposed ordinary generating function, with the OEIS offset one. -/
-theorem generating :
-    (PowerSeries.mk fun n => if n = 0 then (0 : ℤ) else (a n : ℤ)) *
-      ((1-X)*(1-2*X^2)) = X*(C (6:ℤ)+X-C 11*X^2) := by
-  let F : ℤ⟦X⟧ := PowerSeries.mk fun n => if n = 0 then 0 else (a n : ℤ)
-  change F * ((1-X)*(1-2*X^2)) = _
-  rw [show F * ((1-X)*(1-2*X^2)) =
-        F - F*X - ((F+F)*X)*X + (((F+F)*X)*X)*X by ring,
-      show X*(C (6:ℤ)+X-C 11*X^2) = (C (6:ℤ))*X + (1*X)*X - ((C 11 * X)*X)*X by ring]
-  have h1 : a 1 = 6 := by rw [formula 1 (by decide)]; decide
-  have h2 : a 2 = 7 := by rw [formula 2 (by decide)]; decide
-  have h3 : a 3 = 8 := by rw [formula 3 (by decide)]; decide
-  ext n
-  rcases n with _ | _ | _ | _ | n
-  all_goals simp only [map_sub, map_add, coeff_zero_mul_X, coeff_succ_mul_X,
-    F, coeff_mk, coeff_one, coeff_C, Nat.succ_ne_zero, if_false, if_true]
-  all_goals try norm_num [h1, h2, h3]
-  have h := recurrence (n+1) (by omega)
-  simp only [Nat.add_assoc] at h ⊢
-  norm_num at h ⊢
-  omega
-
 end A209723
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a209723.main := A209723.parity

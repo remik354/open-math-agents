@@ -37,34 +37,33 @@ private theorem prime5 : Nat.Prime 5 := by norm_num
 private theorem prime7 : Nat.Prime 7 := by norm_num
 private theorem prime11 : Nat.Prime 11 := by norm_num
 private theorem prime13 : Nat.Prime 13 := by norm_num
-private theorem prime17 : Nat.Prime 17 := by norm_num
+
 private theorem prime29 : Nat.Prime 29 := by norm_num
-private theorem prime37 : Nat.Prime 37 := by norm_num
+
 private theorem prime41 : Nat.Prime 41 := by norm_num
 private theorem prime43 : Nat.Prime 43 := by norm_num
 private theorem prime53 : Nat.Prime 53 := by norm_num
 private theorem prime61 : Nat.Prime 61 := by norm_num
 private theorem prime67 : Nat.Prime 67 := by norm_num
-private theorem prime79 : Nat.Prime 79 := by norm_num
-private theorem prime101 : Nat.Prime 101 := by norm_num
+
 private theorem prime113 : Nat.Prime 113 := by norm_num
 private theorem prime151 : Nat.Prime 151 := by norm_num
-private theorem prime199 : Nat.Prime 199 := by norm_num
+
 private theorem prime317 : Nat.Prime 317 := by norm_num
-private theorem prime349 : Nat.Prime 349 := by norm_num
+
 private theorem prime359 : Nat.Prime 359 := by norm_num
 private theorem prime397 : Nat.Prime 397 := by norm_num
-private theorem prime409 : Nat.Prime 409 := by norm_num
+
 private theorem prime421 : Nat.Prime 421 := by norm_num
 private theorem prime829 : Nat.Prime 829 := by norm_num
 private theorem prime1583 : Nat.Prime 1583 := by norm_num
 private theorem prime1637 : Nat.Prime 1637 := by norm_num
-private theorem prime3491 : Nat.Prime 3491 := by norm_num
+
 private theorem prime5101 : Nat.Prime 5101 := by norm_num
-private theorem prime6983 : Nat.Prime 6983 := by norm_num
+
 private theorem prime13967 : Nat.Prime 13967 := by norm_num
 private theorem prime20201 : Nat.Prime 20201 := by norm_num
-private theorem prime41413 : Nat.Prime 41413 := by norm_num
+
 private theorem prime43451 : Nat.Prime 43451 := by norm_num
 private theorem prime79601 : Nat.Prime 79601 := by norm_num
 private theorem prime165653 : Nat.Prime 165653 := by norm_num

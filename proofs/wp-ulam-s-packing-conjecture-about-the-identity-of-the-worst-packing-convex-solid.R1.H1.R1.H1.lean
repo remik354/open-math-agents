@@ -134,15 +134,6 @@ lemma packingDensity_eq_one_of_lattice_tiling (K : Set E) (b : Module.Basis (Fin
   refine le_csSup (bddAbove_packingDensities K) ⟨φ, hpack, ?_⟩
   rw [hunion, upperDensity_univ]
 
-/-- Unconditional corollary: every 3D parallelepiped `T '' [-1, 1]³` (`T : E ≃L[ℝ] E`) satisfies
-Ulam's packing conjecture with optimal density `1`. -/
-lemma ulam_parallelepiped (T : E ≃L[ℝ] E) :
-    packingDensity (Metric.closedBall (0 : E) 1) ≤
-      packingDensity (T '' {x : E | ∀ k : Fin 3, |x k| ≤ 1}) := by
-  rcases parallelepiped_tiles_by_lattice T with ⟨b, hcov, hdisj⟩
-  rw [packingDensity_eq_one_of_lattice_tiling _ b hcov hdisj]
-  exact packingDensity_le_one (Metric.closedBall (0 : E) 1)
-
 end UlamParallelohedron
 
 theorem OMA.solution :

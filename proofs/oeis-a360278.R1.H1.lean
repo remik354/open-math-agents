@@ -12,35 +12,6 @@ import OMAReductions.R_oeis_a360278_R1
 namespace SecondOrderHankel
 open Matrix Polynomial
 
-/-- Coefficients expressing the kth term of a recurrence in its two initial values. -/
-def basisRow {R : Type*} [CommRing R] (p q : R) : ℕ → Fin 2 → R
-  | 0 => ![1,0]
-  | 1 => ![0,1]
-  | k+2 => p • basisRow p q (k+1) + q • basisRow p q k
-
-/-- The characteristic polynomial of any shifted Hankel block is determined by
-two rows, including when the recurrence has repeated roots or the ring has zero divisors. -/
-theorem charpoly {R : Type*} [CommRing R] [Nontrivial R] (f : ℕ → R) (p q : R)
-    (rec : ∀ k, f (k+2) = p*f (k+1)+q*f k) (shift n : ℕ) (hn : 2 ≤ n) :
-    let U : Matrix (Fin n) (Fin 2) R := fun i => basisRow p q i.val
-    let V : Matrix (Fin 2) (Fin n) R := fun i j => f (j.val+shift+i.val)
-    (Matrix.of fun i j : Fin n => f (i.val+(j.val+shift))).charpoly =
-      X^(n-2)*(X^2-C (V*U).trace*X+C (V*U).det) := by
-  intro U V
-  have combine (k m : ℕ) : f (k+m) =
-      ∑ l : Fin 2, basisRow p q k l * f (m+l.val) := by
-    induction k using Nat.twoStepInduction with
-    | zero => simp [basisRow,Fin.sum_univ_two]
-    | one => simp [basisRow,Fin.sum_univ_two,add_comm]
-    | more k h₀ h₁ =>
-      rw [show k+2+m = (k+m)+2 by omega, rec, show k+m+1 = k+1+m by omega, h₁, h₀]
-      simp [basisRow,Fin.sum_univ_two,Pi.smul_apply,smul_eq_mul]
-      ring
-  have factor : (Matrix.of fun i j : Fin n => f (i.val+(j.val+shift))) = U*V := by
-    ext i j
-    exact combine i.val (j.val+shift)
-  rw [factor, Matrix.charpoly_mul_comm_of_le U V (by simpa using hn), Matrix.charpoly_fin_two]
-  simp
 end SecondOrderHankel
 
 open OMA.S_oeis_a360278

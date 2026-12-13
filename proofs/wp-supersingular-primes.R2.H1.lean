@@ -109,37 +109,6 @@ private lemma card_affine_eq_add_legSum (A B : ℤ) {p : ℕ} [Fact p.Prime] (hp
   rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, ZMod.card, nsmul_eq_mul, mul_one]
   rfl
 
-/-- Whitepaper Theorem 3(iii): on any `j = 0` curve over `𝔽_p` (`p ≡ 1 mod 3`), a primitive cube
-root of unity `β` satisfies `β = (β²)²`, forcing automatic `μ₃`-invariance of the Legendre symbol. -/
-private lemma glv_legendre_invariant {p : ℕ} [Fact p.Prime] (hmod : p % 3 = 1) :
-    ∃ β : ZMod p, β ≠ 1 ∧ β ^ 3 = 1 ∧
-      ∀ x : ZMod p, legendreSym p ((β.val : ℤ) * (x.val : ℤ)) = legendreSym p (x.val : ℤ) := by
-  have hp : p.Prime := Fact.out
-  have h3dvd : 3 ∣ Fintype.card (ZMod p)ˣ := by
-    rw [ZMod.card_units]; omega
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨u, hu⟩ := exists_prime_orderOf_dvd_card 3 h3dvd
-  let β : ZMod p := (u : ZMod p)
-  have hβ3 : β ^ 3 = 1 := by
-    have hu3 : u ^ 3 = 1 := by rw [← hu]; exact pow_orderOf_eq_one u
-    dsimp only [β]
-    rw [← Units.val_pow_eq_pow_val, hu3, Units.val_one]
-  have hβne : β ≠ 1 := by
-    intro h1
-    have hu1 : u = 1 := Units.ext h1
-    rw [hu1, orderOf_one] at hu
-    omega
-  have hβ0 : β ≠ 0 := Units.ne_zero u
-  have hβsq : IsSquare β := ⟨β ^ 2, by calc β = β * 1 := (mul_one β).symm
-    _ = β * β ^ 3 := by rw [hβ3]
-    _ = β ^ 2 * β ^ 2 := by ring⟩
-  have hlegβ : legendreSym p (β.val : ℤ) = 1 := by
-    refine (legendreSym.eq_one_iff p ?_).mpr ?_
-    · simpa [ZMod.natCast_zmod_val] using hβ0
-    · simpa [ZMod.natCast_zmod_val] using hβsq
-  refine ⟨β, hβne, hβ3, fun x => ?_⟩
-  rw [legendreSym.mul, hlegβ, one_mul]
-
 private lemma main_proof : OMA.R_wp_supersingular_primes_R2.H1 := by
   intro A B p hp hp5
   have : Fact p.Prime := ⟨hp⟩

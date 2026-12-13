@@ -73,27 +73,6 @@ theorem diameter_test {n k : ℕ} (x : Fin n → ℝ) (L C R : Finset (Fin n))
       rw [Real.dist_eq, Real.dist_eq, abs_lt]
       constructor <;> linarith [le_abs_self (x u-x i), neg_le_abs (x u-x i)]
 
-/-- With equality at both cuts, the six equally spaced points form a connected path.
-More generally, for any positive k take three runs of k+1 integers at unit spacing,
-with a gap of exactly k between runs. Every point after the first chooses its
-predecessor. Indeed, if their distance is g, all earlier points are farther, and
-at most g-1 later integers are strictly closer. A later point at distance g loses
-the index tie. Since g ≤ k, consecutive edges connect all 3(k+1) vertices. -/
-theorem equality_obstruction : ¬ HasCliqueComponent (fun i : Fin 6 => (i.val : ℝ)) 1 := by
-  classical
-  rintro ⟨S, size, _, sep⟩
-  have cut : ∀ T : Finset (Fin 6), T.card = 2 → ∃ i : Fin 5, ¬(i.succ ∈ T ↔ i.castSucc ∈ T) := by decide
-  obtain ⟨i,h⟩ := cut S size
-  have edge : chooses (fun j : Fin 6 => (j.val : ℝ)) 1 i.succ i.castSucc := by
-    refine ⟨Fin.castSucc_lt_succ.ne', ?_⟩
-    rw [Nat.lt_one_iff, card_eq_zero, filter_eq_empty_iff]
-    intro j _
-    fin_cases i <;> fin_cases j <;> norm_num [Real.dist_eq, Fin.succ, Fin.castSucc] <;> decide
-  apply h
-  constructor <;> intro hi <;> by_contra hn
-  · exact sep _ hi _ hn (.inl edge)
-  · exact sep _ hi _ hn (.inr edge)
-
 private theorem span (f : ℕ → ℝ) (a k : ℕ) (s : ℝ)
     (h : ∀ i, a ≤ i → i < a+k → f (i+1)-f i ≤ s) : f (a+k)-f a ≤ k*s := by
   induction k with

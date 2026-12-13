@@ -68,17 +68,6 @@ private theorem block_count (n : ℕ) : tally (4*n) + tally n = n := by
       if_neg (off (4*n+2+1) (by omega)), toggle]
     split_ifs <;> omega
 
-private theorem count_at_powers (j : ℕ) :
-    5 * (tally (4^j) : ℤ) = (4 : ℤ)^j - (-1)^j := by
-  induction j with
-  | zero => simp [tally, Nat.count_succ, trailing]
-  | succ j ih =>
-    have h := block_count (4^j)
-    rw [← pow_succ'] at h
-    have hz : (tally (4^(j+1)) : ℤ) + tally (4^j) = (4 : ℤ)^j := by exact_mod_cast h
-    rw [pow_succ (4 : ℤ), pow_succ (-1 : ℤ)]
-    linarith
-
 private theorem unbounded : {n | trailing n}.Infinite := by
   classical
   intro finite

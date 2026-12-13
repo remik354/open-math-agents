@@ -19,11 +19,6 @@ private lemma scalarBest {d : ℝ} (h : 0 < d) : 0 < best d ∧ best d + (best d
     field_simp
     nlinarith [Real.sq_sqrt h.le]
 
-private lemma specTest {n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ} (h : M.IsHermitian) :
-    M = (h.eigenvectorUnitary : Matrix (Fin n) (Fin n) ℝ) * Matrix.diagonal h.eigenvalues *
-      (h.eigenvectorUnitary : Matrix (Fin n) (Fin n) ℝ)ᴴ := by
-  exact h.spectral_theorem
-
 private lemma diagBound {n : ℕ} {Y : Matrix (Fin n) (Fin n) ℝ} (hy : Y.PosDef) (d : ℝ) (hd : 0 < d) (i : Fin n) :
     2 * Real.sqrt d ≤ Y i i + Y⁻¹ i i * d := by
   let Z := Y - Real.sqrt d • (1 : Matrix (Fin n) (Fin n) ℝ)
@@ -38,10 +33,6 @@ private lemma diagBound {n : ℕ} {Y : Matrix (Fin n) (Fin n) ℝ} (hy : Y.PosDe
 private lemma congrPD {n : ℕ} {X T : Matrix (Fin n) (Fin n) ℝ} (hx : X.PosDef) (ht : IsUnit T) : (T.transpose * X * T).PosDef := by
   have h := hx.conjTranspose_mul_mul_same (B := T) (Matrix.mulVec_injective_iff_isUnit.mpr ht)
   simpa using h
-
-private lemma unitFacts {n : ℕ} (U : Matrix.unitaryGroup (Fin n) ℝ) :
-    (U : Matrix (Fin n) (Fin n) ℝ)ᴴ * U = 1 ∧ (U : Matrix (Fin n) (Fin n) ℝ) * Uᴴ = 1 := by
-  exact U.property
 
 private lemma lossTransform {n : ℕ} {A C T X : Matrix (Fin n) (Fin n) ℝ}
     (hA : A = T * T.transpose) (hT : IsUnit T) :
