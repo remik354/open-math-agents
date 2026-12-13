@@ -127,31 +127,6 @@ theorem cyclic_iff_nat {L w p k : ℕ} (hp : 2 * w < p) (hk : 2 ≤ k) (S : Fins
     intro i h
     exact Finset.mem_image.mpr ⟨a + i * d, hm i h, by simp⟩
 
-/-- At p = 2w the two endpoints already give the cyclic progression 0, w, 0. -/
-theorem boundary_example (w : ℕ) (hw : 0 < w) :
-    ¬ NatAP 3 {0, w} ∧ CyclicAP (2 * w) 3 (residues (2 * w) {0, w}) := by
-  constructor
-  · rintro ⟨a, d, hd, hm⟩
-    have h₀ := hm 0 (by decide)
-    have h₁ := hm 1 (by decide)
-    have h₂ := hm 2 (by decide)
-    simp only [Finset.mem_insert, Finset.mem_singleton, Nat.zero_mul, Nat.one_mul,
-      Nat.add_zero] at h₀ h₁ h₂
-    omega
-  · have : NeZero (2 * w) := ⟨by omega⟩
-    have hn : (w : ZMod (2 * w)) ≠ 0 := by
-      intro h
-      have hv := ZMod.val_cast_of_lt (show w < 2 * w by omega)
-      rw [h, ZMod.val_zero] at hv
-      omega
-    have twice : (2 : ZMod (2 * w)) * w = 0 := by
-      simpa only [Nat.cast_mul, Nat.cast_ofNat] using ZMod.natCast_self (2 * w)
-    have h₀ : (0 : ZMod (2 * w)) ∈ residues (2 * w) {0, w} := by simp [residues]
-    have h₁ : (w : ZMod (2 * w)) ∈ residues (2 * w) {0, w} := by simp [residues]
-    refine ⟨0, (w : ZMod (2 * w)), hn, ?_⟩
-    intro i hi
-    interval_cases i <;> simp_all
-
 open Erdos142 Filter Real Finset
 
 private lemma apFree_subset {s t : Set ℕ} {l : ℕ∞} (h : t ⊆ s) (hs : s.IsAPOfLengthFree l) :

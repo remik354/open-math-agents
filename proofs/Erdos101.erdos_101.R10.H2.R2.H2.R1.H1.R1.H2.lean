@@ -109,34 +109,6 @@ lemma poly_of_fun (d : ℕ) (ψ : (Ix d → ℝ) →ₗ[ℝ] ℝ) (hψ : ψ ≠ 
     rw [MvPolynomial.eval_monomial, smul_eq_mul, mul_comm]
     rfl
 
-lemma card_Ix (d : ℕ) : Fintype.card (Ix d) ≤ (d + 1) * (d + 2) / 2 := by
-  have hsum : ∀ m : ℕ, (∑ s ∈ Finset.range (m + 1), (s + 1)) * 2 = (m + 1) * (m + 2) := by
-    intro m
-    induction m with
-    | zero => simp
-    | succ m ih =>
-      rw [Finset.sum_range_succ, add_mul, ih]
-      ring
-  have hle : Fintype.card (Ix d) ≤ ∑ s ∈ Finset.range (d + 1), (s + 1) := by
-    calc Fintype.card (Ix d) = (Finset.univ : Finset (Ix d)).card := Finset.card_univ.symm
-      _ ≤ ((Finset.range (d + 1)).biUnion Finset.HasAntidiagonal.antidiagonal).card := by
-          apply Finset.card_le_card_of_injOn (fun e : Ix d => (e.1.1.val, e.1.2.val))
-          · intro e _
-            simp only [Finset.coe_biUnion, Finset.coe_range, Set.mem_iUnion, Set.mem_Iio,
-              Finset.mem_coe, Finset.HasAntidiagonal.mem_antidiagonal, exists_prop]
-            exact ⟨e.1.1.val + e.1.2.val, by have := e.2; omega, rfl⟩
-          · intro e _ e' _ h
-            simp only [Prod.mk.injEq] at h
-            exact Subtype.ext (Prod.ext (Fin.ext h.1) (Fin.ext h.2))
-      _ ≤ ∑ s ∈ Finset.range (d + 1), (Finset.HasAntidiagonal.antidiagonal s).card := Finset.card_biUnion_le
-      _ = ∑ s ∈ Finset.range (d + 1), (s + 1) := by
-          apply Finset.sum_congr rfl
-          intro s _
-          rw [Finset.Nat.card_antidiagonal]
-  have h2 := hsum d
-  calc Fintype.card (Ix d) ≤ ∑ s ∈ Finset.range (d + 1), (s + 1) := hle
-    _ = (d + 1) * (d + 2) / 2 := by rw [← h2, Nat.mul_div_cancel _ (by norm_num)]
-
 end OMA.E101M
 
 open MvPolynomial in

@@ -28,13 +28,6 @@ theorem eventually_admissible {P : ℕ → ℕ → Prop} (h0 : ∀ n, P 0 n) (n 
   rw [he]
   exact ⟨by have := Finset.mem_range.mp (Finset.mem_filter.mp hk).1; omega, (Finset.mem_filter.mp hk).2⟩
 
-/-- Any capped nondecreasing sequence of valid lower bounds lies below the envelope. -/
-theorem maximal {P : ℕ → ℕ → Prop} {u : ℕ → ℕ} (hm : Monotone u)
-    (hc : ∀ n, u n ≤ n) (hw : ∀ n k, k ≤ u n → P k n) :
-    ∀ n, u n ≤ envelope P n := by
-  intro n
-  exact admissible_mem (hc n) (fun m hnm => hw m (u n) (hm hnm))
-
 theorem monotone_envelope {P : ℕ → ℕ → Prop} (h0 : ∀ n, P 0 n) :
     Monotone (envelope P) := by
   intro n m hnm

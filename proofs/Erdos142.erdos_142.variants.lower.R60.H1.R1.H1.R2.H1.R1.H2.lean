@@ -171,39 +171,6 @@ theorem card_img (m : ℕ) (S : Finset ℕ) (L W : ℕ)
   rw [hc0, mul_zero] at hc
   omega
 
-theorem zemb : ∀ k N : ℕ, 3 ≤ k → 0 < N →
-    ∃ A : Finset (ZMod (4 * N)), A.card = r k N ∧
-      ∀ a d : ZMod (4 * N), (∀ i : Fin k, a + (i.val : ZMod (4 * N)) * d ∈ A) → d = 0 := by
-  intro k N hk hN
-  haveI : NeZero (4 * N) := ⟨by omega⟩
-  obtain ⟨S, hSsub, hSfree, hScard⟩ := extremal k N (by omega)
-  have hbd : ∀ x ∈ S, 1 ≤ x ∧ x ≤ 1 + (N - 1) := fun x hx => by
-    have := Finset.mem_Icc.mp (hSsub hx); omega
-  refine ⟨S.image (fun x : ℕ => (x : ZMod (4 * N))), ?_, ?_⟩
-  · rw [card_img (4 * N) S 1 (N - 1) hbd (by omega), hScard]
-  · intro a d h
-    exact lift k (4 * N) (by omega) S 1 (N - 1) hbd (by omega) hSfree a d
-      (fun i hi => h ⟨i, hi⟩)
-
-theorem z31 : ∀ k j : ℕ, 3 ≤ k →
-    ∃ A : Finset (ZMod (2 ^ (j+1))), r k (2 ^ j) ≤ A.card ∧
-      ¬ ∃ a d : ZMod (2 ^ (j+1)), d ≠ 0 ∧ ∀ i : Fin k, a + i.val • d ∈ A := by
-  intro k j hk
-  have hN : 0 < 2 ^ j := by positivity
-  have hpow : 2 ^ (j + 1) = 2 * 2 ^ j := by rw [pow_succ]; ring
-  haveI : NeZero (2 ^ (j + 1)) := ⟨by positivity⟩
-  obtain ⟨S, hSsub, hSfree, hScard⟩ := extremal k (2 ^ j) (by omega)
-  have hbd : ∀ x ∈ S, 1 ≤ x ∧ x ≤ 1 + (2 ^ j - 1) := fun x hx => by
-    have := Finset.mem_Icc.mp (hSsub hx); omega
-  refine ⟨S.image (fun x : ℕ => (x : ZMod (2 ^ (j + 1)))), ?_, ?_⟩
-  · rw [card_img (2 ^ (j + 1)) S 1 (2 ^ j - 1) hbd (by omega), hScard]
-  · rintro ⟨a, d, hd, h⟩
-    apply hd
-    refine lift k (2 ^ (j + 1)) (by omega) S 1 (2 ^ j - 1) hbd (by omega) hSfree a d ?_
-    intro i hi
-    have := h ⟨i, hi⟩
-    simpa [nsmul_eq_mul] using this
-
 theorem z60 : ∀ k j : ℕ, 3 ≤ k → ∃ S : Finset (ZMod (2 ^ j)),
     r k (2 ^ j) ≤ 2 * S.card ∧
     ∀ a d : ZMod (2 ^ j), d ≠ 0 →

@@ -121,16 +121,6 @@ theorem quintic_shape_of_canonical
   obtain ⟨hw,he⟩ := shape_swap u v h
   exact he.mp (side v u hw (le_of_not_ge ho))
 
-theorem quintic_shape_rectangle {u v : ℂ} (h : QuinticShapeData u v) (hi : 0≤u.im) :
-    (0≤u.re ∧ u.re≤1) ∧ (0≤u.im ∧ u.im≤1) ∧ (0≤v.re ∧ v.re≤1) ∧ (-1≤v.im ∧ v.im≤1) := by
-  have real_part (z : ℂ) (h₀ : ‖z‖≤1) (h₁ : ‖z-1‖≤1) : 0≤z.re ∧ z.re≤1 := by
-    have hs := abs_le.mp ((Complex.abs_re_le_norm (z-1)).trans h₁)
-    simp only [Complex.sub_re,Complex.one_re] at hs
-    exact ⟨by linarith only [hs.1],(le_abs_self z.re).trans ((Complex.abs_re_le_norm z).trans h₀)⟩
-  exact ⟨real_part u h.u₀ h.u₁,⟨hi,(le_abs_self u.im).trans ((Complex.abs_im_le_norm u).trans h.u₀)⟩,
-    real_part v h.v₀ h.v₁,abs_le.mp ((Complex.abs_im_le_norm v).trans h.v₀)⟩
-
-
 end EHP
 
 theorem OMA.solution : OMA.R_Erdos114_erdos_114_R1_H2_R1_H4_R2_H3_R1_H2_R1_H2_R1_H1_R1.H2 := by

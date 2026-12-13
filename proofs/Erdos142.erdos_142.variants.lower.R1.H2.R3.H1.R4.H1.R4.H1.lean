@@ -72,19 +72,6 @@ namespace OMADel
 
 open Erdos142
 
-/-- A progression-free subset of [1, N] has at most r_k(N) elements. -/
-theorem le_r (k N : ℕ) (S : Finset ℕ) (hS : S ⊆ Finset.Icc 1 N)
-    (hf : (S : Set ℕ).IsAPOfLengthFree k) : S.card ≤ r k N := by
-  show S.card ≤ Set.IsAPOfLengthFree.maxCard k N
-  unfold Set.IsAPOfLengthFree.maxCard
-  apply le_csSup
-  · refine ⟨N, ?_⟩
-    rintro _ ⟨T, hT, _, rfl⟩
-    have h1 := Finset.card_le_card hT
-    rw [Nat.card_Icc] at h1
-    omega
-  · exact ⟨S, hS, hf, rfl⟩
-
 /-- A subset of [1, N] with no four-term progression has at most three elements in each block
 of four consecutive integers. -/
 theorem four (N : ℕ) (S : Finset ℕ) (hS : S ⊆ Finset.Icc 1 N)

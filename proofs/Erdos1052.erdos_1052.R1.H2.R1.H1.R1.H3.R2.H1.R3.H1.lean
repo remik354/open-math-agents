@@ -172,31 +172,6 @@ theorem two_mem_pf {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) : 2 ∈ n.primeF
 theorem padic_eq_fac2 {n : ℕ} : n.factorization 2 = padicValNat 2 n :=
   Nat.factorization_def n Nat.prime_two
 
-theorem two_pow_add_one_dvd {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) :
-    2 ^ padicValNat 2 n + 1 ∣ n / 2 ^ padicValNat 2 n := by
-  have hn0 : n ≠ 0 := h.2.ne'
-  have h2 := two_mem_pf h
-  have hprod := prod_eq_two_mul h
-  rw [← Finset.mul_prod_erase _ _ h2, padic_eq_fac2] at hprod
-  have h2a_dvd : 2 ^ padicValNat 2 n ∣ n := by
-    rw [← padic_eq_fac2]
-    exact Nat.ordProj_dvd n 2
-  have hmul : 2 * n = 2 ^ (padicValNat 2 n + 1) * (n / 2 ^ padicValNat 2 n) := by
-    rw [pow_succ', mul_assoc, Nat.mul_div_cancel' h2a_dvd]
-  rw [hmul] at hprod
-  have hdvd : 2 ^ padicValNat 2 n + 1 ∣ 2 ^ (padicValNat 2 n + 1) * (n / 2 ^ padicValNat 2 n) :=
-    ⟨∏ p ∈ n.primeFactors.erase 2, (1 + p ^ n.factorization p), by linarith only [hprod]⟩
-  have ha_pos : 0 < padicValNat 2 n := by
-    rw [← padic_eq_fac2]
-    exact Nat.prime_two.factorization_pos_of_dvd hn0 (Nat.dvd_of_mem_primeFactors h2)
-  have hodd : Odd (2 ^ padicValNat 2 n + 1) := by
-    obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le ha_pos
-    refine ⟨2 ^ k, ?_⟩
-    rw [hk, pow_add, pow_one]
-  have hcop : Nat.Coprime (2 ^ padicValNat 2 n + 1) (2 ^ (padicValNat 2 n + 1)) :=
-    hodd.coprime_two_left.symm.pow_right _
-  exact hcop.dvd_of_dvd_mul_left hdvd
-
 theorem sum_val2_odd {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) :
     ∑ p ∈ n.primeFactors.erase 2, (1 + p ^ n.factorization p).factorization 2 =
       padicValNat 2 n + 1 := by

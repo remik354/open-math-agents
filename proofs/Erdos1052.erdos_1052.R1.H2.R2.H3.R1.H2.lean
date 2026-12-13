@@ -38,12 +38,6 @@ lemma prod_split {M : Type*} [CommMonoid M] (n : ℕ) (f : ℕ → M) :
         ∏ p ∈ n.primeFactors.filter (fun p => p ≠ 2 ∧ n.factorization p = 1), f p := by
   rw [split n, prod_union (disj n), mul_comm]
 
-lemma sum_split (n : ℕ) (f : ℕ → ℕ) :
-    ∑ p ∈ n.primeFactors.erase 2, f p =
-      (∑ q ∈ n.primeFactors.filter (fun p => p ≠ 2 ∧ n.factorization p ≠ 1), f q) +
-        ∑ p ∈ n.primeFactors.filter (fun p => p ≠ 2 ∧ n.factorization p = 1), f p := by
-  rw [split n, sum_union (disj n), add_comm]
-
 lemma prod_S_pow (n : ℕ) :
     ∏ p ∈ n.primeFactors.filter (fun p => p ≠ 2 ∧ n.factorization p = 1), p ^ n.factorization p =
       ∏ p ∈ n.primeFactors.filter (fun p => p ≠ 2 ∧ n.factorization p = 1), p :=

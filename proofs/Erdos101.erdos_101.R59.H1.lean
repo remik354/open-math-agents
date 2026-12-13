@@ -11,12 +11,6 @@ lemma lm (P Q : EuclideanSpace ℝ (Fin 2)) (t : ℝ) (i : Fin 2) :
   simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
   ring
 
-lemma pt_eq {X Y : EuclideanSpace ℝ (Fin 2)} (h0 : X 0 = Y 0) (h1 : X 1 = Y 1) : X = Y := by
-  ext i
-  fin_cases i
-  · exact h0
-  · exact h1
-
 end OMA.R59H1Proof
 
 open OMA.R59H1Proof in

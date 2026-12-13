@@ -43,29 +43,6 @@ theorem m1_no_pos_ap {S : Finset ℕ} {k : ℕ} (hk : 1 < k)
   have : k ≤ 1 := by exact_mod_cast hle
   omega
 
-
-theorem m1_extremizer (k N : ℕ) : ∃ A : Finset ℕ,
-    A ⊆ Finset.Icc 1 N ∧ (A : Set ℕ).IsAPOfLengthFree k ∧
-    A.card = Set.IsAPOfLengthFree.maxCard k N := by
-  classical
-  let C : Set ℕ := {Finset.card S | (S) (_ : S ⊆ Finset.Icc 1 N)
-    (_ : (S : Set ℕ).IsAPOfLengthFree k)}
-  have hz : 0 ∈ C := by
-    refine ⟨∅, Finset.empty_subset _, ?_, rfl⟩
-    intro T hT hP
-    have hT' : T ⊆ (∅ : Set ℕ) := by simpa using hT
-    have he : T = ∅ := Set.subset_empty_iff.mp hT'
-    have hk0 : (k : ℕ∞) = 0 := by simpa [he] using hP.card.symm
-    rw [hk0]
-    norm_num
-  have hb : BddAbove C := by
-    refine ⟨N, ?_⟩
-    rintro c ⟨A,hA,_,rfl⟩
-    simpa using Finset.card_le_card hA
-  obtain ⟨A,hA,hf,hc⟩ := Nat.sSup_mem ⟨0,hz⟩ hb
-  exact ⟨A,hA,hf,hc⟩
-
-
 theorem m1_prime_half_embed (k N p : ℕ) (hk : 1 < k) (hN : 0 < N)
     (hp : 2 * N ≤ p) (S : Finset ℕ) (hS : S ⊆ Finset.Icc 1 N)
     (hf : (S : Set ℕ).IsAPOfLengthFree k) :
@@ -176,32 +153,6 @@ theorem m1_prime_half_embed (k N p : ℕ) (hk : 1 < k) (hN : 0 < N)
     rw [he']
     exact hys (k - 1 - i) (by omega)
 
-theorem m1_dyadic_prime_embedding :
-    ∀ k j : ℕ, 4 ≤ k → 1 ≤ j →
-      ∃ p : ℕ, p.Prime ∧ 2 ^ (j + 1) < p ∧ p ≤ 2 ^ (j + 2) ∧
-        ∃ E : Finset (ZMod p), E.card = Erdos142.r k (2 ^ j) ∧
-          ¬ ∃ a d : ZMod p, d ≠ 0 ∧
-            ∀ i : ℕ, i < k → a + (i : ZMod p) * d ∈ E := by
-  intro k j hk _hj
-  let N : ℕ := 2 ^ j
-  have hN : 0 < N := by dsimp only [N]; positivity
-  obtain ⟨p, hp, hlo, hhi⟩ :=
-    Nat.exists_prime_lt_and_le_two_mul (2 * N) (by omega)
-  obtain ⟨S, hS, hf, hSc⟩ := m1_extremizer k N
-  obtain ⟨E, hEc, hEf⟩ := m1_prime_half_embed k N p (by omega) hN hlo.le S hS hf
-  have hpow1 : 2 ^ (j + 1) = 2 * N := by dsimp only [N]; rw [pow_succ]; ring
-  have hpow2 : 2 ^ (j + 2) = 4 * N := by
-    dsimp only [N]
-    rw [pow_add]
-    norm_num
-    ring
-  refine ⟨p, hp, ?_, ?_, E, ?_, hEf⟩
-  · rw [hpow1]
-    exact hlo
-  · rw [hpow2]
-    omega
-  · change E.card = Set.IsAPOfLengthFree.maxCard k N
-    exact hEc.trans hSc
 theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H1_R6_H2_R1.H1 := by
   classical
   intro k N hk hN S hS hf

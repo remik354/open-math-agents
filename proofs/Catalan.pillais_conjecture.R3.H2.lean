@@ -109,29 +109,6 @@ theorem normalize_weighted_powers : H2 := by
     _ ≤ g ^ 6 * ((a * b * v) ^ 6 * (a * x ^ n) ^ 5) := Nat.mul_le_mul_left _ hr
     _ = (a * b * c) ^ 6 * (a * x ^ n) ^ 5 := by rw [← mul_assoc, ← mul_pow, hvc]
 
-/-- Quantitative consequence for any natural abc constant C after clearing denominators. -/
-theorem height_bound {C : ℕ}
-    (hC : ∀ u v w : ℕ, 0 < u → 0 < v → u.Coprime v → u + v = w →
-      w ^ 6 ≤ C ^ 6 * radical (u * v * w) ^ 7)
-    {a b c x y m n : ℕ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
-    (hx : 1 < x) (hy : 1 < y) (hm : 1 < m) (hn : 1 < n) (hpair : (m, n) ≠ (2, 2))
-    (heq : a * x ^ n - b * y ^ m = c) : a * x ^ n ≤ C ^ 36 * (a * b * c) ^ 42 := by
-  obtain ⟨g, u, v, hg, hu, hv, hcop, _, _, hgw, hr⟩ :=
-    normalize_weighted_powers a b c x y m n ha hb hc hx hy hm hn hpair (by omega)
-  refine cancel_height (by positivity) ?_ hr
-  calc
-    (a * x ^ n) ^ 6 = g ^ 6 * (u + v) ^ 6 := by rw [← mul_pow, hgw]
-    _ ≤ g ^ 7 * (C ^ 6 * radical (u * v * (u + v)) ^ 7) := Nat.mul_le_mul
-      (Nat.pow_le_pow_right hg (by decide)) (hC u v (u + v) hu hv hcop rfl)
-    _ = C ^ 6 * (g * radical (u * v * (u + v))) ^ 7 := by rw [mul_pow, mul_left_comm (g ^ 7)]
-
-/-- The classical conditional implication, with just one explicit hypothesis. -/
-theorem pillai_of_abc
-    (habc : ∃ K : ℝ, ∀ u v w : ℕ, 0 < u → 0 < v → u.Coprime v → u + v = w →
-      (w : ℝ) ≤ K * ((radical (u * v * w) : ℕ) : ℝ) ^ (7 / 6 : ℝ)) :
-    type_of% @Catalan.pillais_conjecture :=
-  main (fixed_gap_of_abc habc) normalize_weighted_powers
-
 end OMA.R_Catalan_pillais_conjecture_R3
 
 /-- This step proves only the normalization and radical estimate H2. -/

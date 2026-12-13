@@ -171,20 +171,6 @@ theorem card_img (m : ℕ) (S : Finset ℕ) (L W : ℕ)
   rw [hc0, mul_zero] at hc
   omega
 
-theorem zemb : ∀ k N : ℕ, 3 ≤ k → 0 < N →
-    ∃ A : Finset (ZMod (4 * N)), A.card = r k N ∧
-      ∀ a d : ZMod (4 * N), (∀ i : Fin k, a + (i.val : ZMod (4 * N)) * d ∈ A) → d = 0 := by
-  intro k N hk hN
-  haveI : NeZero (4 * N) := ⟨by omega⟩
-  obtain ⟨S, hSsub, hSfree, hScard⟩ := extremal k N (by omega)
-  have hbd : ∀ x ∈ S, 1 ≤ x ∧ x ≤ 1 + (N - 1) := fun x hx => by
-    have := Finset.mem_Icc.mp (hSsub hx); omega
-  refine ⟨S.image (fun x : ℕ => (x : ZMod (4 * N))), ?_, ?_⟩
-  · rw [card_img (4 * N) S 1 (N - 1) hbd (by omega), hScard]
-  · intro a d h
-    exact lift k (4 * N) (by omega) S 1 (N - 1) hbd (by omega) hSfree a d
-      (fun i hi => h ⟨i, hi⟩)
-
 theorem z31 : ∀ k j : ℕ, 3 ≤ k →
     ∃ A : Finset (ZMod (2 ^ (j+1))), r k (2 ^ j) ≤ A.card ∧
       ¬ ∃ a d : ZMod (2 ^ (j+1)), d ≠ 0 ∧ ∀ i : Fin k, a + i.val • d ∈ A := by
@@ -203,43 +189,6 @@ theorem z31 : ∀ k j : ℕ, 3 ≤ k →
     intro i hi
     have := h ⟨i, hi⟩
     simpa [nsmul_eq_mul] using this
-
-theorem z60 : ∀ k j : ℕ, 3 ≤ k → ∃ S : Finset (ZMod (2 ^ j)),
-    r k (2 ^ j) ≤ 2 * S.card ∧
-    ∀ a d : ZMod (2 ^ j), d ≠ 0 →
-      ∃ i : Fin k, a + (i.val : ZMod (2 ^ j)) * d ∉ S := by
-  intro k j hk
-  set N := 2 ^ j with hNdef
-  have hN : 0 < N := by positivity
-  haveI : NeZero N := ⟨by omega⟩
-  obtain ⟨S, hSsub, hSfree, hScard⟩ := extremal k N (by omega)
-  have hb : ∀ x ∈ S, 1 ≤ x ∧ x ≤ N := fun x hx => Finset.mem_Icc.mp (hSsub hx)
-  set S1 := S.filter (fun x => x ≤ N / 2) with hS1
-  set S2 := S.filter (fun x => ¬ x ≤ N / 2) with hS2
-  have hsplit : S1.card + S2.card = S.card := Finset.card_filter_add_card_filter_not _
-  have free_of : ∀ T : Finset ℕ, T ⊆ S → (T : Set ℕ).IsAPOfLengthFree (k : ℕ∞) :=
-    fun T hT t ht hap => hSfree t (ht.trans (Finset.coe_subset.mpr hT)) hap
-  have main : ∀ T : Finset ℕ, T ⊆ S → ∀ L W : ℕ, (∀ x ∈ T, L ≤ x ∧ x ≤ L + W) → 2 * W < N →
-      S.card ≤ 2 * T.card → ∃ S' : Finset (ZMod N), r k N ≤ 2 * S'.card ∧
-        ∀ a d : ZMod N, d ≠ 0 → ∃ i : Fin k, a + (i.val : ZMod N) * d ∉ S' := by
-    intro T hT L W hbd hW hc
-    refine ⟨T.image (fun x : ℕ => (x : ZMod N)), ?_, ?_⟩
-    · rw [card_img N T L W hbd (by omega), ← hScard]; exact hc
-    · intro a d hd
-      by_contra hall
-      push_neg at hall
-      exact hd (lift k N (by omega) T L W hbd hW (free_of T hT) a d (fun i hi => hall ⟨i, hi⟩))
-  by_cases h12 : S2.card ≤ S1.card
-  · refine main S1 (Finset.filter_subset _ _) 1 (N / 2 - 1) ?_ (by omega) (by omega)
-    intro x hx
-    rw [hS1, Finset.mem_filter] at hx
-    have := hb x hx.1
-    omega
-  · refine main S2 (Finset.filter_subset _ _) (N / 2 + 1) (N - N / 2 - 1) ?_ (by omega) (by omega)
-    intro x hx
-    rw [hS2, Finset.mem_filter] at hx
-    have := hb x hx.1
-    omega
 
 end OMA.ProverW31
 

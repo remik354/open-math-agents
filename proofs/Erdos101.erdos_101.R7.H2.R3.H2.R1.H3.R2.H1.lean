@@ -17,17 +17,6 @@ lemma l4_det {S : Finset ℝ²} {L : AffineSubspace ℝ ℝ²}
   obtain ⟨⟨p, hp, q, hq, hpq, he⟩, -⟩ := h
   exact ⟨p, hp, q, hq, hpq, he⟩
 
-/-- A fibre bound: points of `S` on a four-point line. -/
-lemma fib4 {α : Type*} {S : Finset ℝ²} (s : Finset α) (g : α → ℝ²)
-    (L : AffineSubspace ℝ ℝ²)
-    (hg : ∀ x ∈ s, g x ∈ S ∧ g x ∈ L ∧ L ∈ linesWithPointsFor 4 (S : Set ℝ²))
-    (hinj : Set.InjOn g s) : s.card ≤ 4 := by
-  rcases s.eq_empty_or_nonempty with h | ⟨x, hx⟩
-  · simp [h]
-  · rw [← l4_four (hg x hx).2.2]
-    exact Finset.card_le_card_of_injOn g
-      (fun y hy => Finset.mem_filter.mpr ⟨(hg y hy).1, (hg y hy).2.1⟩) hinj
-
 lemma line_eq_of_two {L : AffineSubspace ℝ ℝ²} {S : Finset ℝ²}
     (hL : L ∈ linesWithPointsFor 4 (S : Set ℝ²)) {p q : ℝ²} (hp : p ∈ L) (hq : q ∈ L)
     (hpq : p ≠ q) : line[ℝ, p, q] = L := by

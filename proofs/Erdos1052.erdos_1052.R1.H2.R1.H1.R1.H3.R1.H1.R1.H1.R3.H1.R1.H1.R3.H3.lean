@@ -124,32 +124,6 @@ theorem sum_udiv_eq_prod {n : ℕ} (hn : n ≠ 0) :
     (fun S hS => primeFactors_ppart (Finset.mem_powerset.mp hS))
     (fun d hd => eq_ppart_of_mem_udiv hd)
 
-
-theorem cross (n : ℕ) (hn : Erdos1052.IsUnitaryPerfect n) :
-    ∀ q ∈ n.primeFactors.erase 2,
-      q ^ n.factorization q ∣ ∏ p ∈ n.primeFactors.erase q, (1 + p ^ n.factorization p) ∧
-        1 + q ^ n.factorization q ∣ 2 * (n / q ^ n.factorization q) := by
-  obtain ⟨hpos, hsum⟩ := sum_udiv_of_isUnitaryPerfect hn
-  rw [sum_udiv_eq_prod hpos.ne'] at hsum
-  intro q hq
-  have hqm : q ∈ n.primeFactors := Finset.mem_of_mem_erase hq
-  have hsplit := Finset.mul_prod_erase n.primeFactors (fun p => 1 + p ^ n.factorization p) hqm
-  rw [hsum] at hsplit
-  have hcop : Nat.Coprime (q ^ n.factorization q) (1 + q ^ n.factorization q) := by simp
-  have hdvd : q ^ n.factorization q ∣ n := Nat.ordProj_dvd n q
-  constructor
-  · have h1 : q ^ n.factorization q ∣
-        (1 + q ^ n.factorization q) * ∏ p ∈ n.primeFactors.erase q, (1 + p ^ n.factorization p) := by
-      rw [hsplit]
-      exact Dvd.dvd.mul_left hdvd 2
-    exact hcop.dvd_of_dvd_mul_left h1
-  · have h2 : 2 * n = q ^ n.factorization q * (2 * (n / q ^ n.factorization q)) := by
-      rw [mul_left_comm, Nat.mul_div_cancel' hdvd]
-    have h3 : 1 + q ^ n.factorization q ∣ q ^ n.factorization q * (2 * (n / q ^ n.factorization q)) := by
-      rw [← h2, ← hsplit]
-      exact dvd_mul_right _ _
-    exact hcop.symm.dvd_of_dvd_mul_left h3
-
 theorem basic (n : ℕ) (hn : Erdos1052.IsUnitaryPerfect n) :
     2 ∣ n ∧ ∃ p ∈ n.primeFactors, p ≠ 2 := by
   obtain ⟨hpos, hsum⟩ := sum_udiv_of_isUnitaryPerfect hn
@@ -226,25 +200,6 @@ theorem oddpart (n : ℕ) (hn : Erdos1052.IsUnitaryPerfect n) :
   refine ⟨n / 2 ^ n.factorization 2, ?_, by omega, hmul.symm⟩
   rw [Nat.odd_iff]
   omega
-
-theorem simple (n : ℕ) (hn : Erdos1052.IsUnitaryPerfect n) :
-    ∀ p ∈ n.primeFactors.filter (fun p => p ≠ 2 ∧ n.factorization p = 1),
-      3 ≤ p ∧ (p + 1) / 2 ∣ n ∧ 1 + p ∣ 2 * (n / p) := by
-  intro p hp
-  obtain ⟨hpm, hp2, he⟩ := Finset.mem_filter.mp hp
-  have hpp := Nat.prime_of_mem_primeFactors hpm
-  have hc := (cross n hn p (Finset.mem_erase.mpr ⟨hp2, hpm⟩)).2
-  rw [he, pow_one] at hc
-  have h2le := hpp.two_le
-  have hodd : p % 2 = 1 := by
-    rcases hpp.eq_two_or_odd with h | h
-    · exact absurd h hp2
-    · exact h
-  refine ⟨by omega, ?_, hc⟩
-  have hk : 1 + p = 2 * ((p + 1) / 2) := by omega
-  rw [hk] at hc
-  have h3 : (p + 1) / 2 ∣ n / p := Nat.dvd_of_mul_dvd_mul_left (by norm_num) hc
-  exact h3.trans (Nat.div_dvd_of_dvd (Nat.dvd_of_mem_primeFactors hpm))
 
 end HarvestUnitaryProduct
 
