@@ -466,53 +466,6 @@ real logarithms and gives a sufficient threshold for each desired degree.
 namespace E1162
 open Filter
 
-private lemma square_le_exp (m : ℕ) (h : 4 ≤ m) : m^2 ≤ 2^m := by
-  induction m, h using Nat.le_induction with
-  | base => decide
-  | succ m hm ih =>
-    rw [pow_succ 2 m]
-    nlinarith
-
-/-- All degrees up through k are included once n ≥ 2(64(k+1))². -/
-theorem cutoff_ge (n k : ℕ) (hn : 2 * (64 * (k+1)) * (64 * (k+1)) ≤ n) :
-    k ≤ ((n / 4) * (n / 4) - n) / lengthFor n := by
-  let d := 64 * (k+1)
-  let m := n / d
-  have hd : 64 ≤ d := by unfold d; omega
-  have hm : 2*d ≤ m := (Nat.le_div_iff_mul_le (by omega : 0 < d)).mpr hn
-  have hmn : m*d ≤ n := Nat.div_mul_le_self n d
-  have hn8 : 8 ≤ n := by nlinarith only [hm, hd, hmn]
-  have hpow : n ≤ 2^m := by
-    calc
-      n ≤ d*(m+1) := (Nat.lt_mul_div_succ n (by omega : 0 < d)).le
-      _ ≤ m^2 := by nlinarith [Nat.mul_le_mul_right m hm]
-      _ ≤ 2^m := square_le_exp m (by omega)
-  have hlog : Nat.log 2 n.factorial ≤ m*n := by
-    have hu := (Nat.factorial_le_pow n).trans (Nat.pow_le_pow_left hpow n)
-    rw [← pow_mul] at hu
-    exact (Nat.log_mono_right hu).trans_eq (Nat.log_pow (by decide : 1 < 2) _)
-  have hlength : lengthFor n ≤ (m+2) * n := by
-    rw [lengthFor, add_mul]
-    omega
-  have hscaled : 32 * (k*(m+2)+1) ≤ n := by
-    apply le_trans _ hmn
-    change 32 * (k*(m+2)+1) ≤ m*(64*(k+1))
-    nlinarith only [Nat.mul_le_mul_left k (show 2 ≤ m by omega), show 2 ≤ m by omega]
-  apply (Nat.le_div_iff_mul_le (by unfold lengthFor; omega : 0 < lengthFor n)).mpr
-  apply Nat.le_sub_of_add_le
-  calc
-    _ ≤ k * ((m+2) * n) + n := Nat.add_le_add_right (Nat.mul_le_mul_left k hlength) _
-    _ = (k*(m+2)+1) * n := by ring
-    _ ≤ (k*(m+2)+1) * (8 * (n/4)) := Nat.mul_le_mul_left _ (by omega)
-    _ = (8*(k*(m+2)+1)) * (n/4) := by ring
-    _ ≤ (n/4)*(n/4) := Nat.mul_le_mul_right _ (by omega)
-
-theorem cutoff_grows :
-    Tendsto (fun n : ℕ => ((n / 4) * (n / 4) - n) / lengthFor n) atTop atTop := by
-  refine tendsto_atTop.2 fun k => ?_
-  exact (eventually_ge_atTop (2 * (64 * (k+1)) * (64 * (k+1)))).mono
-    fun n hn => cutoff_ge n k hn
-
 end E1162
 
 /- Concentration of the order and index, and a sparse main term. -/
@@ -570,32 +523,6 @@ theorem order_concentration (n : ℕ) (hn : 64 ≤ n) :
     unfold band
     split <;> norm_num
   · linarith only [hb, ho, hi, tail_scale n hn]
-
-/-- Most tuples are never used. The support occupies at most a fraction 2^(-n)
-of the tuple space as soon as the threshold exponent is positive. -/
-theorem sparse (n : ℕ) (ht : 0 < threshold n) :
-    (((univ.filter fun x : Fin (lengthFor n) → Sym n => band n (size x) ≠ 0).card : ℝ) /
-      (n.factorial : ℝ)^lengthFor n) ≤ (1/2 : ℝ)^n := by
-  have hsub : (univ.filter fun x : Fin (lengthFor n) → Sym n => band n (size x) ≠ 0)
-      ⊆ fails (Sym n) (lengthFor n) := by
-    intro x hx
-    refine mem_filter.mpr ⟨mem_univ _, ?_⟩
-    intro h
-    have hm := (mem_filter.mp hx).2
-    rw [size_eq, h, Subgroup.card_top, Nat.card_perm, Nat.card_fin] at hm
-    have hh : n.factorial < n.factorial * 2 ^ threshold n :=
-      lt_mul_of_one_lt_right n.factorial_pos (one_lt_pow₀ (by decide) ht.ne')
-    exact hm (if_neg (fun H => hh.not_ge H.2))
-  have hu := fail_bound (Sym n) (lengthFor n)
-  have he : Nat.card (Sym n) = n.factorial := by rw [Sym, Nat.card_perm, Nat.card_fin]
-  rw [he] at hu
-  refine (div_le_div_of_nonneg_right (by exact_mod_cast card_le_card hsub)
-    (by positivity)).trans (hu.trans ?_)
-  have hk : (n.factorial : ℝ) < 2 ^ (Nat.log 2 n.factorial).succ := by
-    exact_mod_cast Nat.lt_pow_succ_log_self (by decide : 1 < 2) n.factorial
-  rw [lengthFor, pow_add, div_le_iff₀ (by positivity), one_div, inv_pow, mul_comm, mul_assoc,
-    mul_inv_cancel₀ (by positivity), mul_one]
-  linarith
 
 theorem sparse_error (n : ℕ) (hn : 64 ≤ n) :
     |sparseFormula n - (Erdos1162.f n : ℝ)| ≤ 4 * (1/2:ℝ)^n * (Erdos1162.f n : ℝ) := by
