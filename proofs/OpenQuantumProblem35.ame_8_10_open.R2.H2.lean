@@ -37,13 +37,6 @@ noncomputable def combinePerm {n d : ℕ} (π : Equiv.Perm (Fin n)) (m : ℕ)
         have := Nat.le_of_not_gt h
         omega⟩
 
-/-- Composing the ordinary split with a permutation gives the permuted split. -/
-lemma combineFirst_comp_perm {n d m : ℕ} (hm : m ≤ n) (π : Equiv.Perm (Fin n))
-    (x : Config m d) (z : Config (n - m) d) :
-    (fun i => combineFirst (n := n) (d := d) m hm x z (π i)) = combinePerm π m x z := by
-  funext i
-  simp only [combineFirst, combinePerm]
-
 /-- The permuted split is injective. -/
 lemma combinePerm_injective {n d m : ℕ} (hm : m ≤ n) (π : Equiv.Perm (Fin n)) :
     Function.Injective (fun p : Config m d × Config (n - m) d =>
@@ -104,12 +97,6 @@ lemma rest_combinePerm_apply (π : Equiv.Perm (Fin 8)) (x z : Config 4 10) (k : 
     combinePerm π 4 x z (π.symm (rightIndex (by decide : 4 ≤ 8) k)) = z k := by
   have := congrFun (rest_combinePerm π x z) k
   simpa [rest] using this
-
-/-- Pointwise form of `part_combinePerm`. -/
-lemma part_combinePerm_apply (π : Equiv.Perm (Fin 8)) (x z : Config 4 10) (k : Fin 4) :
-    combinePerm π 4 x z (π.symm (leftIndex (by decide : 4 ≤ 8) k)) = x k := by
-  have := congrFun (part_combinePerm π x z) k
-  simpa [part] using this
 
 /-- A word is recovered from its `part` and `rest`. -/
 lemma combinePerm_eta (π : Equiv.Perm (Fin 8)) (c : Config 8 10) :
@@ -272,30 +259,9 @@ noncomputable def codeState (C : Finset (Config 8 10)) : StateVector 8 10 :=
 lemma codeState_apply (C : Finset (Config 8 10)) (x : Config 8 10) :
     codeState C x = if x ∈ C then codeCoeff else 0 := rfl
 
-lemma norm_codeCoeff_sq : ‖codeCoeff‖ ^ 2 = (10000 : ℝ)⁻¹ := by
-  simp [codeCoeff]
-  norm_num
-
 lemma norm_codeCoeff_mul_star :
     codeCoeff * star codeCoeff = ((10000 : ℂ))⁻¹ := by
   simp [codeCoeff]
-  norm_num
-
-/-- The uniform superposition over a code of `10^4` words is normalized. -/
-lemma codeState_isNormalized (C : Finset (Config 8 10)) (hcard : C.card = 10 ^ 4) :
-    IsNormalized (codeState C) := by
-  rw [isNormalized_iff_norm_sq_eq_one, EuclideanSpace.norm_sq_eq]
-  have hsum : ∑ x : Config 8 10, ‖codeState C x‖ ^ 2 = C.card * (10000 : ℝ)⁻¹ := by
-    have hcongr : ∀ x : Config 8 10, ‖codeState C x‖ ^ 2 =
-        (if x ∈ C then (10000 : ℝ)⁻¹ else 0) := by
-      intro x
-      by_cases hx : x ∈ C
-      · simp [codeState_apply, hx, norm_codeCoeff_sq]
-      · simp [codeState_apply, hx]
-    rw [Finset.sum_congr rfl fun x _ => hcongr x]
-    rw [← Finset.sum_filter]
-    rw [Finset.filter_mem_eq_inter, Finset.univ_inter, Finset.sum_const, nsmul_eq_mul]
-  rw [hsum, hcard]
   norm_num
 
 /- ## The sufficiency step -/

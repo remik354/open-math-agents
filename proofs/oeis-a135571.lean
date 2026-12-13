@@ -207,61 +207,6 @@ theorem not_twice_sq_and_tri (N : ℕ) (hN : 0 < N) (s k : ℕ) (hs : N = 2 * s 
   have hs0 : s = 0 := by nlinarith
   subst hs0; simp at hs; omega
 
-
-/-- The triangular index and square root of the exceptional numbers, starting with zero. -/
-def pellPair : ℕ → ℕ × ℕ
-  | 0 => (0,0)
-  | t+1 => let (k,s) := pellPair t; (3*k+4*s+1,2*k+3*s+1)
-
-theorem pellPair_complete (k s : ℕ) :
-    T k = s^2 ↔ ∃ t, pellPair t = (k,s) := by
-  have inv (t : ℕ) : (pellPair t).1 * ((pellPair t).1+1) = 2*(pellPair t).2^2 := by
-    induction t with
-    | zero => decide
-    | succ t ih => simp only [pellPair]; nlinarith only [ih]
-  constructor
-  · intro h
-    have eqn : k*(k+1)=2*s^2 := by rw [← h,twice]
-    clear h
-    induction s using Nat.strong_induction_on generalizing k with
-    | h s ih =>
-      by_cases hz : s=0
-      · subst s
-        have : k=0 := by nlinarith
-        exact ⟨0, by simp [this,pellPair]⟩
-      have hs : 0 < s := by omega
-      have h₁ : 4*s ≤ 3*k+1 := by
-        by_contra! bad
-        have e := Nat.mul_self_le_mul_self (show 3*k+2 ≤ 4*s by omega)
-        nlinarith
-      have h₂ : 2*k+1 ≤ 3*s := by
-        by_contra! bad
-        have e := Nat.mul_self_le_mul_self (show 3*s+1 ≤ 2*k+1 by omega)
-        nlinarith
-      have h₃ : s ≤ k := by
-        by_contra! bad
-        nlinarith [Nat.mul_self_le_mul_self (show k+1 ≤ s by omega)]
-      have smaller : 3*s-(2*k+1)<s := by omega
-      have prev : (3*k+1-4*s)*((3*k+1-4*s)+1)=2*(3*s-(2*k+1))^2 := by
-        zify [h₁,h₂] at eqn ⊢
-        nlinarith only [eqn]
-      obtain ⟨t,ht⟩ := ih _ smaller _ prev
-      refine ⟨t+1, ?_⟩
-      rw [pellPair,ht]
-      apply Prod.ext <;> dsimp <;> omega
-  · rintro ⟨t,ht⟩
-    have e := inv t
-    rw [ht] at e
-    change k*(k+1)=2*s^2 at e
-    have := twice k
-    omega
-
-/-- The roots of successive square-triangular exceptions satisfy the Pell recurrence. -/
-theorem pell_stride (t : ℕ) :
-    (pellPair (t+2)).2 + (pellPair t).2 = 6*(pellPair (t+1)).2 := by
-  simp only [pellPair]
-  omega
-
 end TriangularDifferences
 
 open TriangularDifferences OMA.S_oeis_a135571 in

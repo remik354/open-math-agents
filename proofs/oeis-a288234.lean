@@ -184,33 +184,6 @@ theorem sharp {r : ℝ} (lo : 3 / 2 ≤ r) (hi : r < 5 / 3) :
   norm_num [w1, w2] at h1 h2
   exact ⟨h0, h1, h2⟩
 
-/-- Among slopes with denominator constant term one, this interval is exact. -/
-theorem growth_iff {r : ℝ} (lo : 1 ≤ r) (hi : r < 2) :
-    (∀ n, (5 / 3 : ℚ) * a r n ≤ a r (n + 1)) ↔ 3 / 2 ≤ r ∧ r < 5 / 3 := by
-  refine ⟨fun hg => ?_, fun h => growth h.1 h.2⟩
-  have hg1 := hg 1
-  obtain ⟨_, h1, h2⟩ := first_three lo hi
-  change a r 1 = (floorWeight r 1 : ℚ) at h1
-  change a r 2 = (floorWeight r 1 : ℚ) ^ 2 - floorWeight r 2 at h2
-  change (5 / 3 : ℚ) * a r 1 ≤ a r 2 at hg1
-  rw [h1, h2] at hg1
-  have hb (z : ℤ) (hz : (z : ℝ) ≤ 3 * r) : (z : ℚ) ≤ (floorWeight r 2 : ℚ) := by
-    have h : z ≤ floorWeight r 2 := Int.le_floor.mpr (by norm_num; exact hz)
-    exact_mod_cast h
-  constructor
-  · by_contra! h
-    rw [floor_at lo h 1 2 (by norm_num) (by norm_num)] at hg1
-    norm_num at hg1
-    have hz := hb 3 (by norm_num; linarith)
-    norm_num at hz
-    linarith only [hg1, hz]
-  · by_contra! h
-    rw [floor_at h hi 1 3 (by norm_num) (by norm_num)] at hg1
-    norm_num at hg1
-    have hz := hb 5 (by norm_num; linarith)
-    norm_num at hz
-    linarith only [hg1, hz]
-
 end A288234
 
 open OMA.S_oeis_a288234 in

@@ -314,29 +314,6 @@ theorem valuation_two_le_two {k : ℕ} (hk : k ∈ S) : k.factorization 2 ≤ 2 
   · rw [hc] at hkm
     exact valuation_four_impossible hk hkm hm
 
-
-/-- The valuation bound is attained by the member 4. -/
-theorem four_mem : 4 ∈ S := by
-  have zero_value : doudna 0 = 1 := by rw [doudna.eq_def]; simp
-  have first_value : doudna 1 = 2 := by
-    rw [show 1 = 2*0+1 by rfl, doudna_odd, zero_value]
-  have second_value : doudna 2 = 3 := by
-    rw [show 2 = 2*1 by rfl, doudna_even, first_value]
-    have hshift := primeShift_prime_pow Nat.prime_two 1
-    have hc : Nat.count Nat.Prime 2 = 0 := by decide
-    simpa [hc] using hshift
-  have third_value : doudna 3 = 4 := by
-    rw [show 3 = 2*1+1 by rfl, doudna_odd, first_value]
-  have fourth_value : doudna 4 = 5 := by
-    rw [show 4 = 2*2 by rfl, doudna_even, second_value]
-    simpa [next_five] using primeShift_prime_pow Nat.prime_three 1
-  have eighth_value : doudna 8 = 7 := by
-    rw [show 8 = 2*4 by rfl, doudna_even, fourth_value]
-    have hc : Nat.count Nat.Prime 5 = 2 := by decide
-    simpa [hc] using primeShift_prime_pow Nat.prime_five 1
-  exact ⟨by decide, 3, 8, 2, by decide, third_value,
-    eighth_value.trans (by decide : 7 = sigma 1 4), by decide⟩
-
 end DoudnaValuation
 
 theorem OMA.solution : OMA.R_oeis_a347391_R1_H2_R1.H2 := by

@@ -20,10 +20,6 @@ private lemma fixedPoint : ∃ L : ℝ, 1 < L ∧ L * Real.log L = 1 := by
     · exact hpos
   exact ⟨Real.exp t, Real.one_lt_exp_iff.mpr ht0, by simpa using he⟩
 
-private lemma stepPos {x : ℝ} (hx : 0 < x) : 0 < step x := by
-  unfold step
-  positivity
-
 private lemma smallGrowth {x₀ x : ℝ} (hx₀ : 0 < x₀) (hxx : x₀ ≤ x) (hx : x ≤ 1) :
     x₀ / (1 - Real.log x₀) ≤ step x - x := by
   have hxpos := hx₀.trans_le hxx
@@ -200,46 +196,6 @@ theorem convergesWithRate {x : ℝ} (hx : 0 < x) :
   have hh := hAbove (n - (m + 1))
   simp only [w, hn'] at hh
   simpa only [OMA.S_oeis_a030797.sequence] using quadraticStep hL hf hh
-
-/-- A start strictly between 1/e and 1 reaches the limit in one step. -/
-theorem oneStepExact {L : ℝ} (hL : 1 < L) (hf : L * Real.log L = 1) :
-    ∃ x ∈ Set.Ioo (1 / Real.exp 1) 1, step x = L := by
-  have hL2 : L < 2 := by
-    by_contra! h
-    have hlog : (2 : ℝ) / 3 ≤ Real.log 2 := by
-      have hb := Real.le_log_one_add_of_nonneg (show (0 : ℝ) ≤ 1 by norm_num)
-      norm_num at hb ⊢
-      exact hb
-    have hh := Real.log_le_log (by norm_num : (0 : ℝ) < 2) h
-    have hm := mul_le_mul_of_nonneg_left (hlog.trans hh) (show 0 ≤ L by linarith)
-    linarith
-  let a : ℝ := 1 / Real.exp 1
-  have ha : 0 < a := by dsimp [a]; positivity
-  have ha1 : a < 1 := by
-    dsimp [a]
-    exact (div_lt_one (Real.exp_pos _)).2 (Real.one_lt_exp_iff.mpr (by norm_num))
-  have hstepa : step a < L := by
-    have halog : Real.log a = -1 := by simp [a, one_div]
-    rw [step, halog, abs_neg, abs_one]
-    linarith
-  have hstep1 : step 1 = 2 := by norm_num [step]
-  have hc : ContinuousOn step (Set.Icc a 1) := by
-    unfold step
-    refine (continuousOn_const.add continuousOn_id).div
-      (continuousOn_const.add (Real.continuousOn_log.mono ?_).abs) ?_
-    · intro y hy
-      exact (ha.trans_le hy.1).ne'
-    · intro y hy
-      positivity
-  obtain ⟨x, hx, hxe⟩ := (intermediate_value_Icc ha1.le hc)
-    (show L ∈ Set.Icc (step a) (step 1) from ⟨hstepa.le, hstep1 ▸ hL2.le⟩)
-  refine ⟨x, ⟨hx.1.lt_of_ne ?_, hx.2.lt_of_ne ?_⟩, hxe⟩
-  · intro h
-    rw [← h] at hxe
-    exact hstepa.ne hxe
-  · intro h
-    rw [h, hstep1] at hxe
-    exact hL2.ne hxe.symm
 
 end A030797Rate
 

@@ -252,27 +252,6 @@ theorem final (τ : ℕ → List ℕ) (s0 : List ℕ) (hpre : s0 <+: s0.flatMap 
     push_cast [Nat.cast_sub hn]
     ring
 
-
-theorem tend_of_near (a : ℕ → ℕ) (r K : ℝ) (h : ∀ n : ℕ, 1 ≤ n → |(n : ℝ) * r - (a n : ℝ)| ≤ K) :
-    Filter.Tendsto (fun n : ℕ => (a n : ℝ) / n) Filter.atTop (nhds r) := by
-  have h1 : Filter.Tendsto (fun n : ℕ => r - K / n) Filter.atTop (nhds r) := by
-    simpa using (tendsto_const_nhds (x := r)).sub (tendsto_const_div_atTop_nhds_zero_nat K)
-  have h2 : Filter.Tendsto (fun n : ℕ => r + K / n) Filter.atTop (nhds r) := by
-    simpa using (tendsto_const_nhds (x := r)).add (tendsto_const_div_atTop_nhds_zero_nat K)
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' h1 h2
-  · filter_upwards [Filter.eventually_ge_atTop 1] with n hn
-    have hn' : (0:ℝ) < n := by exact_mod_cast hn
-    have := (abs_le.mp (h n hn)).2
-    rw [le_div_iff₀ hn']
-    have e : (r - K / n) * n = n * r - K := by field_simp
-    linarith
-  · filter_upwards [Filter.eventually_ge_atTop 1] with n hn
-    have hn' : (0:ℝ) < n := by exact_mod_cast hn
-    have := (abs_le.mp (h n hn)).1
-    rw [div_le_iff₀ hn']
-    have e : (r + K / n) * n = n * r + K := by field_simp
-    linarith
-
 end MG
 
 namespace OMA.S_oeis_a284853

@@ -121,14 +121,6 @@ lemma on_of_state (rule t : ℕ) (b : Bool) (c : ℤ) (L : List ℤ)
   exact count_st t b c L hnd hbox
 
 open OMA.S_oeis_a267261 in
-lemma on_of_state0 (rule t : ℕ) (b : Bool) (L : List ℤ)
-    (hs : cell rule t = st b L) (hnd : L.Nodup)
-    (hbox : ∀ p ∈ L, -(t : ℤ) ≤ p ∧ p ≤ t) :
-    (onCount rule t : ℤ) = if b then (2 * (t : ℤ) + 1) - (L.length : ℤ) else (L.length : ℤ) := by
-  refine on_of_state rule t b 0 L ?_ hnd ?_
-  · grind
-  · grind
-
 
 open OMA.S_oeis_a267261 in
 lemma step0 : stp 111 (st false [0]) = st true [1] :=
@@ -233,43 +225,28 @@ lemma onC0 (t : ℕ) (h0 : 6 ≤ t) (hp : t % 2 = 0) : (onCount 111 t : ℤ) = 6
   simp
 
 open OMA.S_oeis_a267261 in
-lemma ov0 : (onCount 111 0 : ℤ) = 1 := by tauto
 
 open OMA.S_oeis_a267261 in
-lemma ov1 : (onCount 111 1 : ℤ) = 2 := by tauto
 
 open OMA.S_oeis_a267261 in
-lemma ov2 : (onCount 111 2 : ℤ) = 3 := by tauto
 
 open OMA.S_oeis_a267261 in
-lemma ov3 : (onCount 111 3 : ℤ) = 5 := by tauto
 
 open OMA.S_oeis_a267261 in
-lemma ov4 : (onCount 111 4 : ℤ) = 5 := by tauto
 
 open OMA.S_oeis_a267261 in
-lemma ov5 : (onCount 111 5 : ℤ) = 7 :=
-  (onC1 5 (by norm_num) (by norm_num)).trans (by norm_num)
 
 open OMA.S_oeis_a267261 in
-lemma ov6 : (onCount 111 6 : ℤ) = 6 :=
-  (onC0 6 (by norm_num) (by norm_num)).trans (by norm_num)
 
 open OMA.S_oeis_a267261 in
-lemma ov7 : (onCount 111 7 : ℤ) = 11 :=
-  (onC1 7 (by norm_num) (by norm_num)).trans (by norm_num)
 
 open OMA.S_oeis_a267261 in
-lemma ov8 : (onCount 111 8 : ℤ) = 6 :=
-  (onC0 8 (by norm_num) (by norm_num)).trans (by norm_num)
 
 open OMA.S_oeis_a267261 in
 lemma ov9 : (onCount 111 9 : ℤ) = 15 :=
   (onC1 9 (by norm_num) (by norm_num)).trans (by norm_num)
 
 open OMA.S_oeis_a267261 in
-lemma ov10 : (onCount 111 10 : ℤ) = 6 :=
-  (onC0 10 (by norm_num) (by norm_num)).trans (by norm_num)
 
 open OMA.S_oeis_a267261 in
 lemma aC0 (n : ℕ) (h0 : 6 ≤ n) (hp : n % 2 = 0) : (a n : ℚ) = (0 : ℚ) * (n : ℚ) ^ 3 + (0 : ℚ) * (n : ℚ) ^ 2 + (2 : ℚ) * (n : ℚ) + (-5 : ℚ) := by

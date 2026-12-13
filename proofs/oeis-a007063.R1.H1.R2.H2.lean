@@ -208,37 +208,6 @@ theorem no_eventual {r p} (live : Live r p) : ¬ Eventual r p := by
   intro n
   simpa [right, Nat.add_assoc] using per (T+n) (by omega)
 
-theorem hit_iff_eventual (r : Nat) (p : Nat → Nat)
-    (hp : 0<p 0 ∧ p 0<2*r) (law : Law r p) :
-    (∃ t, p t=r+t) ↔ Eventual r p := by
-  constructor
-  · rintro ⟨t,ht⟩
-    have zero (j : Nat) : p (t+1+j)=0 := by
-      induction j with
-      | zero => simpa [ht] using law t
-      | succ j ih =>
-        rw [← Nat.add_assoc (t+1) j 1, law (t+1+j), ih]; simp
-    refine ⟨1,by omega,t+1,?_⟩
-    intro n hn
-    have h0 := zero (n-(t+1))
-    have h1 := zero (n+1-(t+1))
-    rw [show t+1+(n-(t+1))=n by omega] at h0
-    rw [show t+1+(n+1-(t+1))=n+1 by omega] at h1
-    simp [right,h0,h1]
-  · intro eventual
-    apply Classical.byContradiction
-    intro no
-    have miss (t : Nat) : p t ≠ r+t := fun e => no ⟨t,e⟩
-    have bounds (t : Nat) : 0<p t ∧ p t<2*(r+t) := by
-      induction t with
-      | zero => simpa using hp
-      | succ t ih =>
-        have he := law t
-        simp [show p t ≠ 0 by omega, miss t] at he
-        have ne := miss t
-        split at he <;> omega
-    exact no_eventual ⟨bounds,miss,law⟩ eventual
-
 end Expulsion
 
 
